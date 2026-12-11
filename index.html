@@ -1,0 +1,3293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cross-Border Compass · RM Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0e10;
+    --bg-elev:#15171a;
+    --bg-elev-2:#1d2024;
+    --bg-warm:#22252a;
+    --line:#2a2e35;
+    --line-soft:#1f2227;
+    --ink:#e8e4d8;
+    --ink-soft:#a8a499;
+    --muted:#6b6862;
+    --accent:#d9b46b;
+    --accent-dim:#8a7240;
+    --green:#7cb87a;
+    --green-bg:rgba(124,184,122,.08);
+    --amber:#e0a050;
+    --amber-bg:rgba(224,160,80,.08);
+    --red:#d96860;
+    --red-bg:rgba(217,104,96,.08);
+    --blue:#7da8d8;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Inter Tight',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    font-size:14.5px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+
+  /* ===== Layout ===== */
+  .app{
+    display:grid;
+    grid-template-columns:340px 1fr 380px;
+    height:100vh;
+    gap:1px;
+    background:var(--line);
+  }
+  .panel{
+    background:var(--bg);
+    overflow-y:auto;
+    position:relative;
+  }
+  .panel-left{background:var(--bg-elev)}
+  .panel-center{background:var(--bg)}
+  .panel-right{background:var(--bg-elev); display:flex; flex-direction:column}
+
+  /* Scrollbars */
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px}
+  ::-webkit-scrollbar-thumb:hover{background:#3a3f47}
+
+  /* ===== Header strip ===== */
+  .brand{
+    padding:22px 24px 18px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .brand-info{flex:1; min-width:0}
+  .lang-toggle{
+    display:flex;
+    background:var(--bg-elev-2);
+    border:1px solid var(--line);
+    border-radius:4px;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .lang-btn{
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    padding:5px 10px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    font-weight:500;
+    cursor:pointer;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    transition:all .15s;
+  }
+  .lang-btn:hover{color:var(--ink)}
+  .lang-btn.active{
+    background:var(--accent);
+    color:var(--bg);
+  }
+  .brand-mark{
+    font-family:'Fraunces',serif;
+    font-size:22px;
+    font-weight:500;
+    letter-spacing:-.01em;
+    color:var(--ink);
+    line-height:1;
+  }
+  .brand-mark em{
+    font-style:italic;
+    color:var(--accent);
+    font-weight:400;
+  }
+  .brand-sub{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.18em;
+    margin-top:6px;
+  }
+
+  /* ===== Left panel: selectors ===== */
+  .selector-group{
+    padding:22px 24px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .selector-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.15em;
+    color:var(--muted);
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .selector-label .num{
+    color:var(--accent);
+    font-weight:500;
+  }
+
+  select, input[type="text"]{
+    width:100%;
+    background:var(--bg-elev-2);
+    border:1px solid var(--line);
+    color:var(--ink);
+    padding:11px 14px;
+    font-family:'Inter Tight',sans-serif;
+    font-size:14px;
+    border-radius:3px;
+    outline:none;
+    transition:border-color .15s, background .15s;
+    appearance:none;
+    cursor:pointer;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%23a8a499' d='M6 8L0 0h12z'/></svg>");
+    background-repeat:no-repeat;
+    background-position:right 14px center;
+    padding-right:36px;
+  }
+  select:hover, select:focus{border-color:var(--accent-dim); background-color:#23272d}
+
+  .pill-group{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:8px;
+  }
+  .pill{
+    background:var(--bg-elev-2);
+    border:1px solid var(--line);
+    color:var(--ink-soft);
+    padding:10px 14px;
+    font-size:13px;
+    border-radius:3px;
+    cursor:pointer;
+    transition:all .15s;
+    text-align:left;
+    font-family:inherit;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .pill:hover{border-color:var(--accent-dim); color:var(--ink)}
+  .pill.active{
+    background:rgba(217,180,107,.08);
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+  .pill .pill-num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    background:var(--line);
+    padding:2px 6px;
+    border-radius:2px;
+    color:var(--muted);
+  }
+  .pill.active .pill-num{
+    background:rgba(217,180,107,.15);
+    color:var(--accent);
+  }
+
+  .summary-box{
+    margin:0 24px;
+    margin-top:24px;
+    padding:18px;
+    background:linear-gradient(135deg, rgba(217,180,107,.05), rgba(125,168,216,.03));
+    border:1px solid var(--line);
+    border-radius:4px;
+  }
+  .summary-title{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;
+    text-transform:uppercase;
+    letter-spacing:.18em;
+    color:var(--accent);
+    margin-bottom:10px;
+  }
+  .summary-line{
+    display:flex;
+    justify-content:space-between;
+    padding:6px 0;
+    border-bottom:1px dashed var(--line);
+    font-size:13px;
+  }
+  .summary-line:last-child{border-bottom:none}
+  .summary-key{color:var(--muted)}
+  .summary-val{color:var(--ink); font-weight:500}
+
+  /* ===== Center panel: matrix ===== */
+  .center-head{
+    padding:22px 32px 18px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    background:var(--bg);
+    position:sticky;
+    top:0;
+    z-index:10;
+  }
+  .center-title h2{
+    font-family:'Fraunces',serif;
+    font-size:24px;
+    font-weight:500;
+    letter-spacing:-.01em;
+    line-height:1.1;
+  }
+  .center-title p{
+    font-size:12.5px;
+    color:var(--muted);
+    margin-top:4px;
+  }
+  .center-title em{
+    font-style:italic;
+    color:var(--accent);
+  }
+
+  .filter-bar{
+    display:flex;
+    gap:6px;
+  }
+  .filter-chip{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--ink-soft);
+    padding:6px 12px;
+    font-size:11.5px;
+    border-radius:99px;
+    cursor:pointer;
+    font-family:'JetBrains Mono',monospace;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    transition:all .15s;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .filter-chip:hover{border-color:var(--accent-dim); color:var(--ink)}
+  .filter-chip.active{background:var(--bg-elev-2); border-color:var(--accent); color:var(--accent)}
+  .filter-chip .dot{width:6px;height:6px;border-radius:50%}
+  .filter-chip[data-filter="ok"] .dot{background:var(--green)}
+  .filter-chip[data-filter="warn"] .dot{background:var(--amber)}
+  .filter-chip[data-filter="no"] .dot{background:var(--red)}
+  .filter-chip[data-filter="all"] .dot{background:var(--ink-soft)}
+
+  .matrix{
+    padding:24px 32px 64px;
+  }
+
+  .category{
+    margin-bottom:24px;
+  }
+  .category-head{
+    font-family:'Fraunces',serif;
+    font-size:13px;
+    font-weight:500;
+    color:var(--accent);
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    padding:8px 0;
+    margin-bottom:8px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .category-head .cat-num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+    font-weight:400;
+  }
+  .category-head .cat-count{
+    margin-left:auto;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    color:var(--muted);
+    letter-spacing:.1em;
+    font-weight:400;
+    text-transform:none;
+  }
+
+  .activity-row{
+    display:grid;
+    grid-template-columns:1fr 140px 140px 28px;
+    gap:16px;
+    padding:14px 16px;
+    background:var(--bg-elev);
+    border:1px solid var(--line-soft);
+    border-radius:3px;
+    margin-bottom:6px;
+    align-items:center;
+    transition:all .15s;
+    cursor:pointer;
+  }
+  .activity-row:hover{
+    border-color:var(--line);
+    background:var(--bg-elev-2);
+  }
+  .activity-row.hidden{display:none}
+
+  .activity-info .activity-name{
+    font-size:13.5px;
+    color:var(--ink);
+    line-height:1.35;
+    font-weight:500;
+  }
+  .activity-info .activity-desc{
+    font-size:11.5px;
+    color:var(--muted);
+    margin-top:3px;
+    line-height:1.4;
+  }
+  .activity-info .activity-ref{
+    display:inline-block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:9.5px;
+    color:var(--accent-dim);
+    margin-top:4px;
+    letter-spacing:.05em;
+  }
+
+  .verdict{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .verdict-mode{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.12em;
+  }
+  .verdict-status{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:5px 10px;
+    font-size:11.5px;
+    font-weight:500;
+    font-family:'JetBrains Mono',monospace;
+    border-radius:3px;
+    width:fit-content;
+  }
+  .verdict-status::before{
+    content:"";
+    width:7px;height:7px;border-radius:50%;
+  }
+  .verdict-status.ok{background:var(--green-bg); color:var(--green)}
+  .verdict-status.ok::before{background:var(--green)}
+  .verdict-status.warn{background:var(--amber-bg); color:var(--amber)}
+  .verdict-status.warn::before{background:var(--amber)}
+  .verdict-status.no{background:var(--red-bg); color:var(--red)}
+  .verdict-status.no::before{background:var(--red)}
+  .verdict-status.na{background:var(--bg-elev-2); color:var(--muted); border:1px dashed var(--line)}
+  .verdict-status.na::before{display:none}
+
+  .expand-btn{
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    cursor:pointer;
+    font-size:18px;
+    line-height:1;
+    transition:color .15s, transform .2s;
+    padding:4px;
+  }
+  .expand-btn:hover{color:var(--accent)}
+  .activity-row.expanded .expand-btn{transform:rotate(45deg); color:var(--accent)}
+
+  .activity-detail{
+    grid-column:1/-1;
+    margin-top:12px;
+    padding:14px 16px;
+    background:var(--bg);
+    border-radius:3px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    line-height:1.55;
+    border-left:2px solid var(--accent);
+    display:none;
+  }
+  .activity-row.expanded .activity-detail{display:block}
+  .activity-detail strong{color:var(--ink); font-weight:500}
+
+  /* ===== Right panel: bot ===== */
+  .bot-head{
+    padding:22px 24px 18px;
+    border-bottom:1px solid var(--line);
+    background:var(--bg-elev);
+  }
+  .bot-title{
+    font-family:'Fraunces',serif;
+    font-size:18px;
+    font-weight:500;
+    line-height:1.1;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .bot-title em{font-style:italic; color:var(--accent)}
+  .bot-status{
+    margin-top:6px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    color:var(--green);
+    text-transform:uppercase;
+    letter-spacing:.15em;
+    display:flex;
+    align-items:center;
+    gap:7px;
+  }
+  .bot-status::before{
+    content:"";
+    width:6px;height:6px;border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 8px var(--green);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  .chat-stream{
+    flex:1;
+    overflow-y:auto;
+    padding:20px 22px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .msg{
+    max-width:92%;
+    padding:11px 14px;
+    border-radius:8px;
+    font-size:13px;
+    line-height:1.5;
+    animation:slideIn .25s ease-out;
+  }
+  @keyframes slideIn{from{opacity:0; transform:translateY(4px)}to{opacity:1; transform:translateY(0)}}
+
+  .msg.bot{
+    background:var(--bg-elev-2);
+    color:var(--ink);
+    align-self:flex-start;
+    border-top-left-radius:2px;
+    border:1px solid var(--line-soft);
+  }
+  .msg.user{
+    background:rgba(217,180,107,.12);
+    color:var(--ink);
+    align-self:flex-end;
+    border-top-right-radius:2px;
+    border:1px solid var(--accent-dim);
+  }
+  .msg strong{color:var(--accent); font-weight:500}
+  .msg .verdict-inline{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:2px 8px;
+    border-radius:3px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    margin:0 2px;
+  }
+  .verdict-inline.ok{background:var(--green-bg); color:var(--green)}
+  .verdict-inline.warn{background:var(--amber-bg); color:var(--amber)}
+  .verdict-inline.no{background:var(--red-bg); color:var(--red)}
+
+  .quick-actions{
+    padding:0 22px 14px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .quick-action{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--ink-soft);
+    padding:6px 10px;
+    border-radius:99px;
+    font-size:11px;
+    cursor:pointer;
+    transition:all .15s;
+    font-family:inherit;
+  }
+  .quick-action:hover{
+    border-color:var(--accent-dim);
+    color:var(--accent);
+  }
+
+  .chat-input-wrap{
+    padding:16px 22px 22px;
+    border-top:1px solid var(--line);
+    background:var(--bg-elev);
+  }
+  .chat-input{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    background:var(--bg-elev-2);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:4px 4px 4px 14px;
+    transition:border-color .15s;
+  }
+  .chat-input:focus-within{border-color:var(--accent-dim)}
+  .chat-input input{
+    flex:1;
+    background:transparent;
+    border:none;
+    color:var(--ink);
+    font-family:inherit;
+    font-size:13px;
+    outline:none;
+    padding:8px 0;
+    cursor:text;
+  }
+  .chat-input input::placeholder{color:var(--muted)}
+  .send-btn{
+    background:var(--accent);
+    color:var(--bg);
+    border:none;
+    padding:8px 14px;
+    border-radius:4px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    font-weight:500;
+    cursor:pointer;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    transition:background .15s;
+  }
+  .send-btn:hover{background:#e9c787}
+
+  .disclaimer{
+    font-size:10px;
+    color:var(--muted);
+    text-align:center;
+    margin-top:10px;
+    font-family:'JetBrains Mono',monospace;
+    letter-spacing:.05em;
+  }
+
+  /* ===== Section dividers (modules under matrix) ===== */
+  .module{
+    margin:48px 32px;
+    padding-top:32px;
+    border-top:1px solid var(--line);
+  }
+  .module-head{
+    display:flex;
+    align-items:baseline;
+    gap:18px;
+    margin-bottom:20px;
+  }
+  .module-num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--accent);
+    letter-spacing:.18em;
+    border-top:2px solid var(--accent);
+    padding-top:8px;
+    min-width:80px;
+  }
+  .module-title{
+    font-family:'Fraunces',serif;
+    font-size:22px;
+    font-weight:500;
+    letter-spacing:-.01em;
+    line-height:1.1;
+  }
+  .module-title em{font-style:italic; color:var(--accent)}
+  .module-intro{
+    color:var(--muted);
+    font-size:13px;
+    max-width:65ch;
+    margin-bottom:24px;
+    margin-left:98px;
+  }
+
+  /* ===== Briefing module ===== */
+  .briefing-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:14px;
+  }
+  .briefing-card{
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:18px 20px;
+    transition:border-color .2s;
+  }
+  .briefing-card:hover{border-color:var(--accent-dim)}
+  .briefing-card h4{
+    font-family:'Fraunces',serif;
+    font-size:15px;
+    font-weight:500;
+    color:var(--accent);
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .briefing-card h4 .icon{
+    width:22px; height:22px;
+    background:rgba(217,180,107,.1);
+    border:1px solid var(--accent-dim);
+    border-radius:3px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    color:var(--accent);
+  }
+  .briefing-card ul{
+    list-style:none;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    line-height:1.6;
+  }
+  .briefing-card li{
+    padding:4px 0 4px 16px;
+    position:relative;
+  }
+  .briefing-card li::before{
+    content:"›";
+    position:absolute;
+    left:0;
+    color:var(--accent);
+    font-weight:600;
+  }
+  .briefing-card .stat{
+    display:flex;
+    justify-content:space-between;
+    padding:5px 0;
+    font-size:12px;
+    color:var(--ink-soft);
+    border-bottom:1px dashed var(--line);
+  }
+  .briefing-card .stat:last-child{border-bottom:none}
+  .briefing-card .stat-val{color:var(--ink); font-family:'JetBrains Mono',monospace; font-size:11.5px}
+  .briefing-card .stat-val.bad{color:var(--red)}
+  .briefing-card .stat-val.warn{color:var(--amber)}
+  .briefing-card .stat-val.ok{color:var(--green)}
+
+  .briefing-print{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--ink-soft);
+    padding:8px 14px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    border-radius:3px;
+    cursor:pointer;
+    transition:all .15s;
+    margin-left:auto;
+  }
+  .briefing-print:hover{border-color:var(--accent); color:var(--accent)}
+
+  .module-head-bar{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    margin-bottom:6px;
+  }
+
+  /* ===== Live Decision module ===== */
+  .live-wrap{
+    background:linear-gradient(135deg, rgba(217,180,107,.04), rgba(125,168,216,.02));
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:24px;
+    margin-left:98px;
+  }
+  .live-input-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .live-input{
+    flex:1;
+    background:var(--bg-elev-2);
+    border:1px solid var(--line);
+    color:var(--ink);
+    padding:14px 16px;
+    font-size:14px;
+    border-radius:4px;
+    outline:none;
+    font-family:inherit;
+    transition:border-color .15s;
+  }
+  .live-input:focus{border-color:var(--accent)}
+  .live-input::placeholder{color:var(--muted)}
+  .live-btn{
+    background:var(--accent);
+    color:var(--bg);
+    border:none;
+    padding:0 22px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    border-radius:4px;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .live-btn:hover{background:#e9c787}
+
+  .live-suggestions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-bottom:14px;
+  }
+  .live-suggestion{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--ink-soft);
+    padding:5px 10px;
+    font-size:11px;
+    border-radius:99px;
+    cursor:pointer;
+    font-family:inherit;
+    transition:all .15s;
+  }
+  .live-suggestion:hover{border-color:var(--accent-dim); color:var(--accent)}
+
+  .live-result{
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:0;
+    overflow:hidden;
+    display:none;
+  }
+  .live-result.shown{display:block; animation:slideIn .25s}
+
+  .live-result-head{
+    padding:14px 20px;
+    background:var(--bg-elev-2);
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+  }
+  .live-verdict-big{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:7px 14px;
+    font-size:13px;
+    font-weight:600;
+    font-family:'JetBrains Mono',monospace;
+    border-radius:4px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+  }
+  .live-verdict-big::before{
+    content:"";
+    width:9px;height:9px;border-radius:50%;
+  }
+  .live-verdict-big.ok{background:var(--green-bg); color:var(--green)}
+  .live-verdict-big.ok::before{background:var(--green); box-shadow:0 0 8px var(--green)}
+  .live-verdict-big.warn{background:var(--amber-bg); color:var(--amber)}
+  .live-verdict-big.warn::before{background:var(--amber); box-shadow:0 0 8px var(--amber)}
+  .live-verdict-big.no{background:var(--red-bg); color:var(--red)}
+  .live-verdict-big.no::before{background:var(--red); box-shadow:0 0 8px var(--red)}
+
+  .live-attest-btn{
+    background:transparent;
+    border:1px solid var(--accent-dim);
+    color:var(--accent);
+    padding:6px 12px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    border-radius:3px;
+    cursor:pointer;
+    transition:all .15s;
+  }
+  .live-attest-btn:hover{background:var(--accent); color:var(--bg)}
+  .live-attest-btn:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+  }
+  .live-attest-btn.signed{
+    background:var(--green-bg);
+    border-color:var(--green);
+    color:var(--green);
+    cursor:default;
+  }
+
+  .live-result-body{
+    padding:18px 20px;
+    font-size:13px;
+    color:var(--ink-soft);
+    line-height:1.6;
+  }
+  .live-result-body strong{color:var(--ink)}
+  .live-context-line{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px dashed var(--line);
+    font-size:11.5px;
+    color:var(--muted);
+    font-family:'JetBrains Mono',monospace;
+  }
+  .live-context-line span{display:inline-flex; align-items:center; gap:6px}
+  .live-context-line strong{color:var(--ink); font-weight:500}
+
+  /* ===== Compliance log module ===== */
+  .compliance-toolbar{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-left:98px;
+    margin-bottom:18px;
+  }
+  .compliance-stats{
+    display:flex;
+    gap:18px;
+    font-size:11.5px;
+    font-family:'JetBrains Mono',monospace;
+    color:var(--muted);
+  }
+  .compliance-stat strong{color:var(--accent); font-weight:600; margin-right:4px}
+  .compliance-actions{margin-left:auto; display:flex; gap:8px}
+  .compliance-actions button{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--ink-soft);
+    padding:7px 12px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    border-radius:3px;
+    cursor:pointer;
+    transition:all .15s;
+  }
+  .compliance-actions button:hover{border-color:var(--accent); color:var(--accent)}
+  .compliance-actions button.danger:hover{border-color:var(--red); color:var(--red)}
+
+  .log-table{
+    margin-left:98px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    overflow:hidden;
+    background:var(--bg-elev);
+  }
+  .log-row{
+    display:grid;
+    grid-template-columns:140px 110px 1fr 100px 90px;
+    gap:14px;
+    padding:11px 16px;
+    align-items:center;
+    border-bottom:1px solid var(--line-soft);
+    font-size:12.5px;
+    transition:background .15s;
+  }
+  .log-row:last-child{border-bottom:none}
+  .log-row:hover{background:var(--bg-elev-2)}
+  .log-row.header{
+    background:var(--bg-warm);
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    color:var(--muted);
+    padding:10px 16px;
+  }
+  .log-time{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .log-verdict{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    padding:3px 8px;
+    border-radius:2px;
+    width:fit-content;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+  }
+  .log-verdict.ok{background:var(--green-bg); color:var(--green)}
+  .log-verdict.warn{background:var(--amber-bg); color:var(--amber)}
+  .log-verdict.no{background:var(--red-bg); color:var(--red)}
+  .log-action{color:var(--ink); font-size:12.5px; line-height:1.4}
+  .log-context{color:var(--muted); font-size:10.5px; font-family:'JetBrains Mono',monospace}
+  .log-hash{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    color:var(--blue);
+    letter-spacing:.02em;
+    cursor:help;
+  }
+  .log-signed{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9.5px;
+    padding:2px 7px;
+    border-radius:2px;
+    background:var(--green-bg);
+    color:var(--green);
+    width:fit-content;
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+  }
+  .log-signed::before{content:"✓"; font-weight:700}
+
+  .log-empty{
+    padding:48px 24px;
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    font-style:italic;
+  }
+
+  /* WORM badge */
+  .worm-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:rgba(125,168,216,.08);
+    border:1px solid rgba(125,168,216,.3);
+    color:var(--blue);
+    padding:4px 10px;
+    border-radius:3px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+  }
+  .worm-badge::before{
+    content:"◉";
+    color:var(--blue);
+  }
+
+  /* Modal for attestation */
+  .modal-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.75);
+    backdrop-filter:blur(4px);
+    z-index:1000;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .modal-overlay.shown{display:flex}
+  .modal{
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius:8px;
+    max-width:560px;
+    width:100%;
+    overflow:hidden;
+    animation:slideIn .25s;
+  }
+  .modal-head{
+    padding:20px 24px;
+    background:var(--bg-elev-2);
+    border-bottom:1px solid var(--line);
+  }
+  .modal-head h3{
+    font-family:'Fraunces',serif;
+    font-size:18px;
+    font-weight:500;
+  }
+  .modal-head h3 em{color:var(--accent); font-style:italic}
+  .modal-body{padding:22px 24px}
+  .modal-body p{font-size:13.5px; color:var(--ink-soft); line-height:1.6; margin-bottom:14px}
+  .modal-body strong{color:var(--ink)}
+  .modal-block{
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:14px 16px;
+    margin-bottom:14px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+  .modal-block .label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9.5px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.14em;
+    margin-bottom:6px;
+  }
+  .modal-sign-row{
+    display:flex;
+    gap:10px;
+    margin-top:8px;
+  }
+  .modal-sign-input{
+    flex:1;
+    background:var(--bg);
+    border:1px solid var(--line);
+    color:var(--ink);
+    padding:10px 14px;
+    font-size:13px;
+    border-radius:3px;
+    outline:none;
+    font-family:inherit;
+  }
+  .modal-sign-input:focus{border-color:var(--accent)}
+  .modal-foot{
+    padding:16px 24px;
+    background:var(--bg-elev-2);
+    border-top:1px solid var(--line);
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+  }
+  .modal-btn{
+    padding:8px 16px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    border-radius:3px;
+    cursor:pointer;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--ink-soft);
+    transition:all .15s;
+  }
+  .modal-btn:hover{border-color:var(--accent); color:var(--accent)}
+  .modal-btn.primary{
+    background:var(--accent);
+    color:var(--bg);
+    border-color:var(--accent);
+    font-weight:600;
+  }
+  .modal-btn.primary:hover{background:#e9c787; border-color:#e9c787}
+  .modal-btn.primary:disabled{opacity:.5; cursor:not-allowed; background:var(--accent-dim)}
+
+  /* Toast */
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--bg-elev);
+    border:1px solid var(--green);
+    color:var(--ink);
+    padding:12px 20px;
+    border-radius:6px;
+    font-size:13px;
+    z-index:2000;
+    opacity:0;
+    transition:opacity .25s, transform .25s;
+    box-shadow:0 8px 24px rgba(0,0,0,.4);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .toast.shown{opacity:1; transform:translateX(-50%) translateY(0)}
+  .toast::before{
+    content:"✓";
+    color:var(--green);
+    font-weight:700;
+    font-size:14px;
+  }
+
+  /* ===== Mobile ===== */
+  @media (max-width:1100px){
+    .app{
+      grid-template-columns:1fr;
+      grid-template-rows:auto auto auto;
+      height:auto;
+      overflow-y:auto;
+    }
+    body{overflow-y:auto}
+    .panel{overflow-y:visible; max-height:none}
+    .panel-right{height:600px}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ====== LEFT: SELECTORS ====== -->
+  <aside class="panel panel-left">
+    <div class="brand">
+      <div class="brand-info">
+        <div class="brand-mark">Cross-Border <em>Compass</em></div>
+        <div class="brand-sub" data-i18n="brand.sub">RM Tool · Compliance Helper</div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn" data-lang="fr">FR</button>
+        <button class="lang-btn active" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div class="selector-group">
+      <div class="selector-label"><span class="num">01</span> <span data-i18n="sel.client">Client country of residence</span></div>
+      <select id="sel-client-country">
+        <option value="BR" selected data-i18n="country.BR">🇧🇷 Brazil</option>
+        <option value="" disabled data-i18n="country.others">— Other countries (coming soon)</option>
+        <option value="" disabled data-i18n="country.FR">🇫🇷 France</option>
+        <option value="" disabled data-i18n="country.DE">🇩🇪 Germany</option>
+        <option value="" disabled data-i18n="country.US">🇺🇸 United States</option>
+        <option value="" disabled data-i18n="country.AE">🇦🇪 United Arab Emirates</option>
+      </select>
+    </div>
+
+    <div class="selector-group">
+      <div class="selector-label"><span class="num">02</span> <span data-i18n="sel.rm">RM country of employment</span></div>
+      <select id="sel-rm-country">
+        <option value="CH" selected data-i18n="country.CH">🇨🇭 Switzerland</option>
+        <option value="LU" data-i18n="country.LU">🇱🇺 Luxembourg</option>
+        <option value="SG" data-i18n="country.SG">🇸🇬 Singapore</option>
+        <option value="HK" data-i18n="country.HK">🇭🇰 Hong Kong</option>
+        <option value="UK" data-i18n="country.UK">🇬🇧 United Kingdom</option>
+        <option value="US" data-i18n="country.US">🇺🇸 United States</option>
+      </select>
+    </div>
+
+    <div class="selector-group">
+      <div class="selector-label"><span class="num">03</span> <span data-i18n="sel.mode">Location of interaction</span></div>
+      <div class="pill-group" id="interaction-pills">
+        <button class="pill" data-mode="1">
+          <span class="pill-num">M1</span>
+          <span data-i18n="mode.1">RM country of employment</span>
+        </button>
+        <button class="pill active" data-mode="2">
+          <span class="pill-num">M2</span>
+          <span data-i18n="mode.2">Cross-border</span>
+        </button>
+        <button class="pill" data-mode="3">
+          <span class="pill-num">M3</span>
+          <span data-i18n="mode.3">Client's country of residence</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="selector-group">
+      <div class="selector-label"><span class="num">04</span> <span data-i18n="sel.contact">Contact initiator</span></div>
+      <div class="pill-group" id="contact-pills">
+        <button class="pill active" data-contact="proactive">
+          <span class="pill-num">P</span>
+          <span data-i18n="contact.proactive">Proactive (RM initiates)</span>
+        </button>
+        <button class="pill" data-contact="reverse">
+          <span class="pill-num">R</span>
+          <span data-i18n="contact.reverse">Reverse (client initiates)</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="summary-box">
+      <div class="summary-title" data-i18n="summary.title">▸ Current context</div>
+      <div class="summary-line">
+        <span class="summary-key" data-i18n="summary.client">Client</span>
+        <span class="summary-val" id="sum-client">🇧🇷 Brazil</span>
+      </div>
+      <div class="summary-line">
+        <span class="summary-key" data-i18n="summary.rm">RM</span>
+        <span class="summary-val" id="sum-rm">🇨🇭 Switzerland</span>
+      </div>
+      <div class="summary-line">
+        <span class="summary-key" data-i18n="summary.mode">Mode</span>
+        <span class="summary-val" id="sum-mode">Cross-border</span>
+      </div>
+      <div class="summary-line">
+        <span class="summary-key" data-i18n="summary.contact">Contact</span>
+        <span class="summary-val" id="sum-contact">Proactive</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ====== CENTER: ACTIVITY MATRIX ====== -->
+  <section class="panel panel-center">
+    <div class="center-head">
+      <div class="center-title">
+        <h2 data-i18n="matrix.title">Activity <em>permissibility</em> matrix</h2>
+        <p id="matrix-context"></p>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-chip active" data-filter="all"><span class="dot"></span><span data-i18n="filter.all">All</span></button>
+        <button class="filter-chip" data-filter="ok"><span class="dot"></span><span data-i18n="filter.ok">Permitted</span></button>
+        <button class="filter-chip" data-filter="warn"><span class="dot"></span><span data-i18n="filter.warn">Restricted</span></button>
+        <button class="filter-chip" data-filter="no"><span class="dot"></span><span data-i18n="filter.no">Prohibited</span></button>
+      </div>
+    </div>
+
+    <div class="matrix" id="matrix-container">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- ============================================== -->
+    <!-- MODULE 1 — PRE-TRAVEL BRIEFING                -->
+    <!-- ============================================== -->
+    <section class="module" id="module-briefing">
+      <div class="module-head-bar">
+        <div class="module-num">M · 01</div>
+        <h3 class="module-title" data-i18n="brief.title">Pre-travel <em>briefing</em></h3>
+        <button class="briefing-print" id="briefing-print" data-i18n="brief.print">↗ Print</button>
+      </div>
+      <p class="module-intro" data-i18n="brief.intro">A printable summary to consult before traveling, gathering the country's core rules, common pitfalls, emergency contacts and key thresholds.</p>
+
+      <div class="briefing-grid">
+
+        <div class="briefing-card">
+          <h4><span class="icon">★</span><span data-i18n="brief.c1.title">Core principle</span></h4>
+          <ul>
+            <li data-i18n="brief.c1.l1">Territoriality: everything must happen <strong>outside Brazil</strong></li>
+            <li data-i18n="brief.c1.l2">Advice <strong>offshore only</strong> — never on Brazilian securities</li>
+            <li data-i18n="brief.c1.l3">No public offering — always <strong>one-to-one private</strong></li>
+            <li data-i18n="brief.c1.l4">No general exemption for cross-border activities</li>
+          </ul>
+        </div>
+
+        <div class="briefing-card">
+          <h4><span class="icon">⚠</span><span data-i18n="brief.c2.title">Common pitfalls</span></h4>
+          <ul>
+            <li data-i18n="brief.c2.l1">Forbidden terms: <em>"savings"</em>, <em>"deposit"</em>, <em>"credit"</em>, <em>"bank"</em></li>
+            <li data-i18n="brief.c2.l2">Public-facing events → qualify as public offering</li>
+            <li data-i18n="brief.c2.l3">Cold calling, including via LinkedIn → marketing</li>
+            <li data-i18n="brief.c2.l4">Internet directly targeting Brazilian residents</li>
+            <li data-i18n="brief.c2.l5">Advice on Brazilian securities, even casual</li>
+          </ul>
+        </div>
+
+        <div class="briefing-card">
+          <h4><span class="icon">✓</span><span data-i18n="brief.c3.title">Safe activities</span></h4>
+          <ul>
+            <li data-i18n="brief.c3.l1">Socializing, season's greetings, courtesy</li>
+            <li data-i18n="brief.c3.l2">General discussions on economy / markets</li>
+            <li data-i18n="brief.c3.l3">Documented reverse solicitation</li>
+            <li data-i18n="brief.c3.l4">Factual reporting and statements</li>
+            <li data-i18n="brief.c3.l5">KYC, AML, regulatory documents</li>
+            <li data-i18n="brief.c3.l6">Discretionary management (no client involvement)</li>
+          </ul>
+        </div>
+
+        <div class="briefing-card">
+          <h4><span class="icon">$</span><span data-i18n="brief.c4.title">FX thresholds (BCB)</span></h4>
+          <div class="stat"><span data-i18n="brief.c4.s1">Physical flow</span><span class="stat-val">≥ USD 10 K</span></div>
+          <div class="stat"><span data-i18n="brief.c4.s2">FDI — registration</span><span class="stat-val">≥ USD 100 K</span></div>
+          <div class="stat"><span data-i18n="brief.c4.s3">Import financing > 180d</span><span class="stat-val">≥ USD 500 K</span></div>
+          <div class="stat"><span data-i18n="brief.c4.s4">Foreign credit</span><span class="stat-val">≥ USD 1 M</span></div>
+          <div class="stat"><span data-i18n="brief.c4.s5">Annual reporting</span><span class="stat-val">≥ USD 1 M</span></div>
+          <div class="stat"><span data-i18n="brief.c4.s6">Quarterly reporting</span><span class="stat-val">≥ USD 100 M</span></div>
+        </div>
+
+        <div class="briefing-card">
+          <h4><span class="icon">§</span><span data-i18n="brief.c5.title">Legal framework</span></h4>
+          <ul>
+            <li><strong>Lei 6.385/1976</strong> — <span data-i18n="brief.c5.l1">Securities</span></li>
+            <li><strong>Lei 4.595/1964</strong> — <span data-i18n="brief.c5.l2">Financial system</span></li>
+            <li><strong>CVM Res. 160/22</strong> — <span data-i18n="brief.c5.l3">Public offering</span></li>
+            <li><strong>CVM Res. 30/2021</strong> — <span data-i18n="brief.c5.l4">Investor classification</span></li>
+            <li><strong>Opinions CVM 32 &amp; 33/2005</strong> — <span data-i18n="brief.c5.l5">Foreign securities</span></li>
+            <li><strong>BCB Res. 277/22</strong> — <span data-i18n="brief.c5.l6">FX market</span></li>
+          </ul>
+        </div>
+
+        <div class="briefing-card">
+          <h4><span class="icon">↺</span><span data-i18n="brief.c6.title">Travel checklist</span></h4>
+          <ul>
+            <li data-i18n="brief.c6.l1">B-1 business visa obtained / check duration</li>
+            <li data-i18n="brief.c6.l2">Pre-declare meetings to compliance team</li>
+            <li data-i18n="brief.c6.l3">No product marketing material in luggage</li>
+            <li data-i18n="brief.c6.l4">Stay under 30 cumulative days / PE tax risk</li>
+            <li data-i18n="brief.c6.l5">Document any client-initiated meeting</li>
+            <li data-i18n="brief.c6.l6">No public event with product promotion</li>
+          </ul>
+        </div>
+
+        <div class="briefing-card">
+          <h4><span class="icon">!</span><span data-i18n="brief.c7.title">Emergency contacts</span></h4>
+          <div class="stat"><span data-i18n="brief.c7.s1">Compliance HQ</span><span class="stat-val">+41 XX XXX XX XX</span></div>
+          <div class="stat"><span data-i18n="brief.c7.s2">Legal LATAM Desk</span><span class="stat-val">+41 XX XXX XX XX</span></div>
+          <div class="stat"><span data-i18n="brief.c7.s3">Local correspondent</span><span class="stat-val">+55 11 XXXX XXXX</span></div>
+          <div class="stat"><span data-i18n="brief.c7.s4">CH Embassy São Paulo</span><span class="stat-val">+55 11 3372 8200</span></div>
+        </div>
+
+        <div class="briefing-card">
+          <h4><span class="icon">①</span><span data-i18n="brief.c8.title">CVM investor tiers</span></h4>
+          <div class="stat"><span data-i18n="brief.c8.s1">General</span><span class="stat-val" data-i18n="brief.c8.v1">Non-sophisticated public</span></div>
+          <div class="stat"><span data-i18n="brief.c8.s2">Qualified</span><span class="stat-val">≥ R$ 1 M</span></div>
+          <div class="stat"><span data-i18n="brief.c8.s3">Professional</span><span class="stat-val">≥ R$ 10 M</span></div>
+          <div class="stat" style="margin-top:8px; border-top:1px solid var(--line); padding-top:10px"><span data-i18n="brief.c8.note">Classification not operative in cross-border / private placement</span><span></span></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- MODULE 2 — LIVE DECISION HELPER               -->
+    <!-- ============================================== -->
+    <section class="module" id="module-live">
+      <div class="module-head-bar">
+        <div class="module-num">M · 02</div>
+        <h3 class="module-title" data-i18n="live.title">Real-time <em>decision helper</em></h3>
+      </div>
+      <p class="module-intro" data-i18n="live.intro">During a trip or a meeting, describe the action you plan to take in plain language. The engine identifies the matching activity, applies the context (country, mode, contact) and returns an immediate verdict — with the option of a signed attestation for the audit trail.</p>
+
+      <div class="live-wrap">
+        <div class="live-input-row">
+          <input type="text" class="live-input" id="live-query" data-i18n-placeholder="live.placeholder" placeholder="E.g. My client wants me to present an offshore fund at our lunch tomorrow in São Paulo">
+          <button class="live-btn" id="live-go" data-i18n="live.analyze">Analyze</button>
+        </div>
+
+        <div class="live-suggestions">
+          <button class="live-suggestion" data-q-key="email-pitch" data-i18n="live.s1">📧 Email product pitch</button>
+          <button class="live-suggestion" data-q-key="br-stock" data-i18n="live.s2">📈 Advice on Brazilian stock</button>
+          <button class="live-suggestion" data-q-key="dinner-30" data-i18n="live.s3">🍽 Dinner with 30 prospects</button>
+          <button class="live-suggestion" data-q-key="execute-fund" data-i18n="live.s4">⚡ Execute fund order</button>
+          <button class="live-suggestion" data-q-key="recommend-mandate" data-i18n="live.s5">📋 Recommend mandate</button>
+          <button class="live-suggestion" data-q-key="linkedin-target" data-i18n="live.s6">💼 Targeted LinkedIn post</button>
+        </div>
+
+        <div class="live-result" id="live-result">
+          <!-- populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- MODULE 3 — COMPLIANCE LOG                      -->
+    <!-- ============================================== -->
+    <section class="module" id="module-compliance">
+      <div class="module-head-bar">
+        <div class="module-num">M · 03</div>
+        <h3 class="module-title" data-i18n="comp.title">Compliance <em>audit trail</em></h3>
+        <span class="worm-badge" style="margin-left:8px">WORM · Write Once Read Many</span>
+      </div>
+      <p class="module-intro" data-i18n="comp.intro">Every consultation and every signed attestation is timestamped, hashed and stored locally in an immutable fashion. The JSON export enables transmission to the central compliance system for long-term archiving.</p>
+
+      <div class="compliance-toolbar">
+        <div class="compliance-stats">
+          <div class="compliance-stat"><strong id="stat-consults">0</strong><span data-i18n="comp.s1">consultations</span></div>
+          <div class="compliance-stat"><strong id="stat-signed">0</strong><span data-i18n="comp.s2">signed attestations</span></div>
+          <div class="compliance-stat"><strong id="stat-warn">0</strong><span data-i18n="comp.s3">restricted verdicts</span></div>
+        </div>
+        <div class="compliance-actions">
+          <button id="export-json" data-i18n="comp.export">↓ Export JSON</button>
+          <button class="danger" id="clear-log" data-i18n="comp.purge">🗑 Purge</button>
+        </div>
+      </div>
+
+      <div class="log-table" id="log-table">
+        <!-- populated by JS -->
+      </div>
+    </section>
+
+  </section>
+
+  <!-- modal & toast added at end of body -->
+  <div class="modal-overlay" id="attest-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 data-i18n="modal.title">Compliance <em>attestation</em></h3>
+      </div>
+      <div class="modal-body">
+        <p data-i18n="modal.intro">By signing below, you confirm that you have read the regulatory verdict and accept responsibility for the compliance of the contemplated action.</p>
+
+        <div class="modal-block">
+          <div class="label" data-i18n="modal.action">Contemplated action</div>
+          <div id="modal-action"></div>
+        </div>
+
+        <div class="modal-block">
+          <div class="label" data-i18n="modal.verdict">Regulatory verdict</div>
+          <div id="modal-verdict"></div>
+        </div>
+
+        <div class="modal-block">
+          <div class="label" data-i18n="modal.context">Context</div>
+          <div id="modal-context"></div>
+        </div>
+
+        <div class="modal-block">
+          <div class="label" data-i18n="modal.sign">Electronic signature</div>
+          <div class="modal-sign-row">
+            <input type="text" class="modal-sign-input" id="modal-sign-name" data-i18n-placeholder="modal.signph" placeholder="RM full name">
+          </div>
+        </div>
+
+        <p style="font-size:12px; color:var(--muted); margin-top:8px" data-i18n="modal.notice">⚐ This attestation will be timestamped, hashed (simulated SHA-256) and stored in the WORM log in an immutable fashion. No subsequent modification will be possible.</p>
+      </div>
+      <div class="modal-foot">
+        <button class="modal-btn" id="modal-cancel" data-i18n="modal.cancel">Cancel</button>
+        <button class="modal-btn primary" id="modal-confirm" disabled data-i18n="modal.confirm">Sign & archive</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ====== RIGHT: BOT ====== -->
+  <aside class="panel panel-right">
+    <div class="bot-head">
+      <div class="bot-title">
+        Compass <em>Bot</em>
+      </div>
+      <div class="bot-status" data-i18n="bot.status">Assistant available</div>
+    </div>
+
+    <div class="chat-stream" id="chat-stream"></div>
+
+    <div class="quick-actions" id="quick-actions">
+      <button class="quick-action" data-q-key="cold-calling" data-i18n="bot.qa.cold">Cold calling?</button>
+      <button class="quick-action" data-q-key="offshore" data-i18n="bot.qa.offshore">Offshore advice?</button>
+      <button class="quick-action" data-q-key="event" data-i18n="bot.qa.event">Event?</button>
+      <button class="quick-action" data-q-key="reverse" data-i18n="bot.qa.reverse">Reverse solicitation?</button>
+      <button class="quick-action" data-q-key="discretionary" data-i18n="bot.qa.disc">Discretionary mandate?</button>
+      <button class="quick-action" data-q-key="public-offering" data-i18n="bot.qa.pub">Public offering?</button>
+    </div>
+
+    <div class="chat-input-wrap">
+      <div class="chat-input">
+        <input type="text" id="chat-input" data-i18n-placeholder="bot.placeholder" placeholder="Ask the bot..." autocomplete="off">
+        <button class="send-btn" id="send-btn" data-i18n="bot.send">Send</button>
+      </div>
+      <div class="disclaimer" data-i18n="bot.disclaimer">Based on KPMG BR · Cross-Border · 02/2025</div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+/* ============================================================
+   DATA MODEL — Extensible structure
+   Each country has its own rule set. Brazil is fully implemented.
+   ============================================================ */
+
+/* ============================================================
+   I18N — Translation dictionary
+   ============================================================ */
+
+const I18N = {
+  fr: {
+    'brand.sub': 'Outil RM · Aide à la conformité',
+    'sel.client': 'Pays de résidence du client',
+    'sel.rm': "Pays d'emploi du RM",
+    'sel.mode': "Lieu de l'interaction",
+    'sel.contact': 'Initiateur du contact',
+    'country.BR': '🇧🇷 Brésil', 'country.CH': '🇨🇭 Suisse', 'country.LU': '🇱🇺 Luxembourg',
+    'country.SG': '🇸🇬 Singapour', 'country.HK': '🇭🇰 Hong Kong', 'country.UK': '🇬🇧 Royaume-Uni',
+    'country.US': '🇺🇸 États-Unis', 'country.FR': '🇫🇷 France', 'country.DE': '🇩🇪 Allemagne',
+    'country.AE': '🇦🇪 Émirats Arabes Unis', 'country.others': '— Autres pays (à venir)',
+    'mode.1': "Pays d'emploi du RM",
+    'mode.2': 'Cross-border',
+    'mode.3': 'Pays de résidence du client',
+    'contact.proactive': 'Proactif (RM initie)',
+    'contact.reverse': 'Reverse (client initie)',
+    'summary.title': '▸ Contexte actuel',
+    'summary.client': 'Client', 'summary.rm': 'RM', 'summary.mode': 'Mode', 'summary.contact': 'Contact',
+    'matrix.title': 'Matrice des <em>activités</em> autorisées',
+    'matrix.context': "Pour un RM {rm} contactant {action} un client {client} en {mode}",
+    'matrix.context.proactive': 'proactivement',
+    'matrix.context.reverse': "sur initiative du client",
+    'matrix.unimplemented': 'Pays non encore implémenté.',
+    'filter.all': 'Tout', 'filter.ok': 'Autorisé', 'filter.warn': 'Restreint', 'filter.no': 'Interdit',
+    'status.ok': 'Autorisé', 'status.warn': 'Restreint', 'status.no': 'Interdit', 'status.na': 'N/A',
+    'mode.short.1': "Pays d'emploi RM", 'mode.short.2': 'Cross-border', 'mode.short.3': 'Pays du client',
+    'mode.full.1': "le pays d'emploi du RM",
+    'mode.full.2': 'cross-border',
+    'mode.full.3': 'le pays de résidence du client',
+    'contact.short.proactive': 'Proactif', 'contact.short.reverse': 'Reverse solicitation',
+    'verdict.proact': 'Proact.', 'verdict.reverse': 'Reverse',
+    'bot.status': 'Assistant disponible',
+    'bot.qa.cold': 'Cold calling ?', 'bot.qa.offshore': 'Conseil offshore ?',
+    'bot.qa.event': 'Événement ?', 'bot.qa.reverse': 'Reverse solicitation ?',
+    'bot.qa.disc': 'Mandat discrétionnaire ?', 'bot.qa.pub': 'Offre publique ?',
+    'bot.placeholder': 'Demandez au bot...', 'bot.send': 'Envoyer',
+    'bot.disclaimer': 'Basé sur KPMG BR · Cross-Border · 02/2025',
+    'bot.greeting': "Bonjour 👋 Je suis <strong>Compass Bot</strong>, votre assistant cross-border.<br><br>Je connais les règles applicables aux RM travaillant avec des clients <strong>🇧🇷 brésiliens</strong>, basées sur le catalogue KPMG (02/2025).<br><br>Posez-moi une question ou utilisez les raccourcis ci-dessous. Vous pouvez aussi <strong>changer le contexte à gauche</strong> et la matrice se mettra à jour automatiquement.",
+    'bot.fallback': "Je n'ai pas reconnu votre question avec certitude. Essayez l'un des sujets suivants :<br><br>• <em>cold calling</em>, <em>marketing</em>, <em>événement</em><br>• <em>conseil offshore</em>, <em>advisory</em>, <em>execution only</em><br>• <em>reverse solicitation</em>, <em>discretionary mandate</em><br>• <em>offre publique</em>, <em>licence</em>, <em>devise</em><br>• <em>tiers / introducer / EAM</em>, <em>voyage au Brésil</em>",
+
+    'brief.title': 'Briefing <em>pré-voyage</em>', 'brief.print': '↗ Imprimer',
+    'brief.intro': "Synthèse à imprimer ou consulter avant un déplacement, regroupant les règles essentielles, les pièges fréquents, les contacts d'urgence et les chiffres clés du pays.",
+    'brief.c1.title': 'Principe à retenir',
+    'brief.c1.l1': 'Territorialité : tout doit se passer <strong>hors du Brésil</strong>',
+    'brief.c1.l2': "Conseil <strong>offshore uniquement</strong> — jamais sur titres BR",
+    'brief.c1.l3': "Pas d'offre publique — toujours <strong>one-to-one private</strong>",
+    'brief.c1.l4': "Pas d'exemption générale pour le cross-border",
+    'brief.c2.title': 'Pièges fréquents',
+    'brief.c2.l1': 'Mots interdits : <em>"savings"</em>, <em>"deposit"</em>, <em>"credit"</em>, <em>"bank"</em>',
+    'brief.c2.l2': 'Événements ouverts au public → offre publique',
+    'brief.c2.l3': 'Cold calling, même via LinkedIn → marketing',
+    'brief.c2.l4': 'Internet ciblant directement résidents BR',
+    'brief.c2.l5': 'Conseil sur titres brésiliens, même casual',
+    'brief.c3.title': 'Activités sans risque',
+    'brief.c3.l1': 'Socialiser, vœux, courtoisie',
+    'brief.c3.l2': 'Discussions générales économie / marchés',
+    'brief.c3.l3': 'Reverse solicitation documentée',
+    'brief.c3.l4': 'Reporting factuel et compte-rendu',
+    'brief.c3.l5': 'KYC, AML, documents réglementaires',
+    'brief.c3.l6': 'Gestion discrétionnaire (sans implication client)',
+    'brief.c4.title': 'Seuils devises (BCB)',
+    'brief.c4.s1': 'Flux physique', 'brief.c4.s2': 'IDE — enregistrement',
+    'brief.c4.s3': 'Import financing > 180j', 'brief.c4.s4': 'Crédits étrangers',
+    'brief.c4.s5': 'Déclaration annuelle', 'brief.c4.s6': 'Déclaration trimestrielle',
+    'brief.c5.title': 'Cadre légal',
+    'brief.c5.l1': 'Securities', 'brief.c5.l2': 'Système financier',
+    'brief.c5.l3': 'Offre publique', 'brief.c5.l4': 'Classification investisseurs',
+    'brief.c5.l5': 'Foreign securities', 'brief.c5.l6': 'Marché des changes',
+    'brief.c6.title': 'Checklist voyage',
+    'brief.c6.l1': 'Visa B-1 affaires obtenu / vérifier durée',
+    'brief.c6.l2': 'Pré-déclaration des rendez-vous au compliance',
+    'brief.c6.l3': 'Pas de matériel marketing produit dans les bagages',
+    'brief.c6.l4': 'Ne pas dépasser 30j cumulés / risque PE fiscal',
+    'brief.c6.l5': 'Documenter tout rendez-vous initié par le client',
+    'brief.c6.l6': "Pas d'événement public avec promotion",
+    'brief.c7.title': "Contacts d'urgence",
+    'brief.c7.s1': 'Compliance HQ', 'brief.c7.s2': 'Legal LATAM Desk',
+    'brief.c7.s3': 'Correspondant local', 'brief.c7.s4': 'Ambassade CH São Paulo',
+    'brief.c8.title': 'Investisseurs CVM',
+    'brief.c8.s1': 'Général', 'brief.c8.v1': 'Public non sophistiqué',
+    'brief.c8.s2': 'Qualifié', 'brief.c8.s3': 'Professionnel',
+    'brief.c8.note': 'Classification non-opérante en cross-border / private placement',
+
+    'live.title': "Aide à la décision <em>en temps réel</em>",
+    'live.intro': "Pendant un déplacement ou un rendez-vous, décrivez l'action envisagée en langage naturel. Le moteur identifie l'activité correspondante, applique le contexte (pays, mode, contact) et produit un verdict immédiat — avec possibilité d'attestation signée pour la traçabilité.",
+    'live.placeholder': "Ex: Mon client veut que je lui présente un fonds offshore lors de notre déjeuner demain à São Paulo",
+    'live.analyze': 'Analyser',
+    'live.s1': '📧 Email présentation produit', 'live.s2': '📈 Conseil action brésilienne',
+    'live.s3': '🍽 Dîner 30 prospects', 'live.s4': '⚡ Execution ordre fonds',
+    'live.s5': '📋 Recommander mandat', 'live.s6': '💼 Post LinkedIn ciblé',
+    'live.question': 'Question :', 'live.activity': 'Activité identifiée :',
+    'live.attest': '⚐ Attester pour traçabilité', 'live.attest.signed': '✓ Attesté & archivé',
+    'live.attest.disabled': 'Action interdite — attestation non disponible',
+    'live.notFound': "Action non identifiée avec certitude par le moteur. Reformulez avec des mots-clés plus précis (ex: <em>email</em>, <em>conseil</em>, <em>événement</em>, <em>ordre</em>, <em>mandat</em>) ou consultez la matrice ci-dessus.",
+    'live.notFoundName': 'Non identifié', 'live.notFoundCat': 'Inconnu',
+    'live.offshoreNote': "✓ La mention \"offshore\" est un signal positif : le conseil sur investissements offshore est autorisé en private placement one-to-one.",
+    'live.rule.brAdvice': "Conseil sur titres brésiliens INTERDIT sans licence locale. Le conseil d'un FSP non licencié doit porter exclusivement sur des investissements offshore.",
+    'live.rule.eventCount': "Avec plus de {n} invités, le risque de qualification d'offre publique augmente significativement.",
+    'live.rule.linkedinTarget': "Cibler activement des prospects brésiliens via réseaux sociaux qualifie l'activité de marketing au Brésil, et peut être interprété comme du démarchage public. Non autorisé pour un FSP non licencié.",
+    'live.invitees': '{n} invités détectés',
+
+    'comp.title': 'Traçabilité <em>compliance</em>',
+    'comp.intro': "Toute consultation et toute attestation signée sont horodatées, hashées et archivées localement de manière immutable. L'export JSON permet la transmission au système central compliance pour archivage long-terme.",
+    'comp.s1': 'consultations', 'comp.s2': 'attestations signées', 'comp.s3': 'verdicts restreints',
+    'comp.export': '↓ Export JSON', 'comp.purge': '🗑 Purger',
+    'comp.empty': "Aucune entrée. Les consultations et attestations apparaîtront ici, archivées de manière immutable.",
+    'comp.h.time': 'Horodatage', 'comp.h.verdict': 'Verdict', 'comp.h.action': 'Action / Contexte', 'comp.h.hash': 'Hash', 'comp.h.status': 'Statut',
+    'comp.signed': 'Signé', 'comp.consult': 'consult.',
+    'comp.more': "⋯ {n} entrées plus anciennes (visibles dans l'export JSON)",
+    'comp.purgeConfirm': "⚠ Action irréversible. En production WORM, cette opération nécessiterait l'approbation du compliance officer. Confirmez la purge des logs locaux ?",
+    'comp.purgeDone': 'Logs purgés', 'comp.exported': '{n} entrées exportées',
+    'comp.signedToast': 'Attestation signée par {name}',
+
+    'modal.title': 'Attestation <em>compliance</em>',
+    'modal.intro': "En signant ci-dessous, vous attestez avoir pris connaissance du verdict réglementaire et engagez votre responsabilité sur la conformité de l'action envisagée.",
+    'modal.action': 'Action envisagée', 'modal.verdict': 'Verdict réglementaire',
+    'modal.context': 'Contexte', 'modal.sign': 'Signature électronique',
+    'modal.signph': 'Nom complet du RM',
+    'modal.notice': "⚐ Cette attestation sera horodatée, hashée (SHA-256 simulé) et archivée de manière immutable dans le log WORM. Aucune modification ultérieure ne sera possible.",
+    'modal.cancel': 'Annuler', 'modal.confirm': 'Signer & archiver'
+  },
+  en: {
+    'brand.sub': 'RM Tool · Compliance Helper',
+    'sel.client': 'Client country of residence',
+    'sel.rm': 'RM country of employment',
+    'sel.mode': 'Location of interaction',
+    'sel.contact': 'Contact initiator',
+    'country.BR': '🇧🇷 Brazil', 'country.CH': '🇨🇭 Switzerland', 'country.LU': '🇱🇺 Luxembourg',
+    'country.SG': '🇸🇬 Singapore', 'country.HK': '🇭🇰 Hong Kong', 'country.UK': '🇬🇧 United Kingdom',
+    'country.US': '🇺🇸 United States', 'country.FR': '🇫🇷 France', 'country.DE': '🇩🇪 Germany',
+    'country.AE': '🇦🇪 United Arab Emirates', 'country.others': '— Other countries (coming soon)',
+    'mode.1': 'RM country of employment',
+    'mode.2': 'Cross-border',
+    'mode.3': "Client's country of residence",
+    'contact.proactive': 'Proactive (RM initiates)',
+    'contact.reverse': 'Reverse (client initiates)',
+    'summary.title': '▸ Current context',
+    'summary.client': 'Client', 'summary.rm': 'RM', 'summary.mode': 'Mode', 'summary.contact': 'Contact',
+    'matrix.title': 'Activity <em>permissibility</em> matrix',
+    'matrix.context': 'For a {rm} RM {action} a {client} client in {mode}',
+    'matrix.context.proactive': 'proactively contacting',
+    'matrix.context.reverse': 'responding to',
+    'matrix.unimplemented': 'Country not yet implemented.',
+    'filter.all': 'All', 'filter.ok': 'Permitted', 'filter.warn': 'Restricted', 'filter.no': 'Prohibited',
+    'status.ok': 'Permitted', 'status.warn': 'Restricted', 'status.no': 'Prohibited', 'status.na': 'N/A',
+    'mode.short.1': 'RM country', 'mode.short.2': 'Cross-border', 'mode.short.3': "Client's country",
+    'mode.full.1': "the RM's country of employment",
+    'mode.full.2': 'cross-border',
+    'mode.full.3': "the client's country of residence",
+    'contact.short.proactive': 'Proactive', 'contact.short.reverse': 'Reverse solicitation',
+    'verdict.proact': 'Proact.', 'verdict.reverse': 'Reverse',
+    'bot.status': 'Assistant available',
+    'bot.qa.cold': 'Cold calling?', 'bot.qa.offshore': 'Offshore advice?',
+    'bot.qa.event': 'Event?', 'bot.qa.reverse': 'Reverse solicitation?',
+    'bot.qa.disc': 'Discretionary mandate?', 'bot.qa.pub': 'Public offering?',
+    'bot.placeholder': 'Ask the bot...', 'bot.send': 'Send',
+    'bot.disclaimer': 'Based on KPMG BR · Cross-Border · 02/2025',
+    'bot.greeting': "Hello 👋 I'm <strong>Compass Bot</strong>, your cross-border assistant.<br><br>I know the rules applicable to RMs working with <strong>🇧🇷 Brazilian</strong> clients, based on the KPMG catalogue (02/2025).<br><br>Ask me a question or use the shortcuts below. You can also <strong>change the context on the left</strong> and the matrix will update automatically.",
+    'bot.fallback': "I couldn't recognize your question with certainty. Try one of the following topics:<br><br>• <em>cold calling</em>, <em>marketing</em>, <em>event</em><br>• <em>offshore advice</em>, <em>advisory</em>, <em>execution only</em><br>• <em>reverse solicitation</em>, <em>discretionary mandate</em><br>• <em>public offering</em>, <em>license</em>, <em>currency</em><br>• <em>third party / introducer / EAM</em>, <em>travel to Brazil</em>",
+
+    'brief.title': 'Pre-travel <em>briefing</em>', 'brief.print': '↗ Print',
+    'brief.intro': "A printable summary to consult before traveling, gathering the country's core rules, common pitfalls, emergency contacts and key thresholds.",
+    'brief.c1.title': 'Core principle',
+    'brief.c1.l1': 'Territoriality: everything must happen <strong>outside Brazil</strong>',
+    'brief.c1.l2': 'Advice <strong>offshore only</strong> — never on Brazilian securities',
+    'brief.c1.l3': 'No public offering — always <strong>one-to-one private</strong>',
+    'brief.c1.l4': 'No general exemption for cross-border activities',
+    'brief.c2.title': 'Common pitfalls',
+    'brief.c2.l1': 'Forbidden terms: <em>"savings"</em>, <em>"deposit"</em>, <em>"credit"</em>, <em>"bank"</em>',
+    'brief.c2.l2': 'Public-facing events → qualify as public offering',
+    'brief.c2.l3': 'Cold calling, including via LinkedIn → marketing',
+    'brief.c2.l4': 'Internet directly targeting Brazilian residents',
+    'brief.c2.l5': 'Advice on Brazilian securities, even casual',
+    'brief.c3.title': 'Safe activities',
+    'brief.c3.l1': "Socializing, season's greetings, courtesy",
+    'brief.c3.l2': 'General discussions on economy / markets',
+    'brief.c3.l3': 'Documented reverse solicitation',
+    'brief.c3.l4': 'Factual reporting and statements',
+    'brief.c3.l5': 'KYC, AML, regulatory documents',
+    'brief.c3.l6': 'Discretionary management (no client involvement)',
+    'brief.c4.title': 'FX thresholds (BCB)',
+    'brief.c4.s1': 'Physical flow', 'brief.c4.s2': 'FDI — registration',
+    'brief.c4.s3': 'Import financing > 180d', 'brief.c4.s4': 'Foreign credit',
+    'brief.c4.s5': 'Annual reporting', 'brief.c4.s6': 'Quarterly reporting',
+    'brief.c5.title': 'Legal framework',
+    'brief.c5.l1': 'Securities', 'brief.c5.l2': 'Financial system',
+    'brief.c5.l3': 'Public offering', 'brief.c5.l4': 'Investor classification',
+    'brief.c5.l5': 'Foreign securities', 'brief.c5.l6': 'FX market',
+    'brief.c6.title': 'Travel checklist',
+    'brief.c6.l1': 'B-1 business visa obtained / check duration',
+    'brief.c6.l2': 'Pre-declare meetings to compliance team',
+    'brief.c6.l3': 'No product marketing material in luggage',
+    'brief.c6.l4': 'Stay under 30 cumulative days / PE tax risk',
+    'brief.c6.l5': 'Document any client-initiated meeting',
+    'brief.c6.l6': 'No public event with product promotion',
+    'brief.c7.title': 'Emergency contacts',
+    'brief.c7.s1': 'Compliance HQ', 'brief.c7.s2': 'Legal LATAM Desk',
+    'brief.c7.s3': 'Local correspondent', 'brief.c7.s4': 'CH Embassy São Paulo',
+    'brief.c8.title': 'CVM investor tiers',
+    'brief.c8.s1': 'General', 'brief.c8.v1': 'Non-sophisticated public',
+    'brief.c8.s2': 'Qualified', 'brief.c8.s3': 'Professional',
+    'brief.c8.note': 'Classification not operative in cross-border / private placement',
+
+    'live.title': 'Real-time <em>decision helper</em>',
+    'live.intro': 'During a trip or a meeting, describe the action you plan to take in plain language. The engine identifies the matching activity, applies the context (country, mode, contact) and returns an immediate verdict — with the option of a signed attestation for the audit trail.',
+    'live.placeholder': 'E.g. My client wants me to present an offshore fund at our lunch tomorrow in São Paulo',
+    'live.analyze': 'Analyze',
+    'live.s1': '📧 Email product pitch', 'live.s2': '📈 Advice on Brazilian stock',
+    'live.s3': '🍽 Dinner with 30 prospects', 'live.s4': '⚡ Execute fund order',
+    'live.s5': '📋 Recommend mandate', 'live.s6': '💼 Targeted LinkedIn post',
+    'live.question': 'Question:', 'live.activity': 'Identified activity:',
+    'live.attest': '⚐ Attest for audit trail', 'live.attest.signed': '✓ Attested & archived',
+    'live.attest.disabled': 'Action prohibited — attestation not available',
+    'live.notFound': "Action not identified with certainty. Please rephrase with more specific keywords (e.g. <em>email</em>, <em>advice</em>, <em>event</em>, <em>order</em>, <em>mandate</em>) or consult the matrix above.",
+    'live.notFoundName': 'Not identified', 'live.notFoundCat': 'Unknown',
+    'live.offshoreNote': '✓ The "offshore" keyword is a positive signal: advice on offshore investments is permitted in one-to-one private placement.',
+    'live.rule.brAdvice': 'Advice on Brazilian securities PROHIBITED without a local license. Advice from an unlicensed FSP must relate exclusively to offshore investments.',
+    'live.rule.eventCount': 'With more than {n} invitees, the risk of qualifying as a public offering increases significantly.',
+    'live.rule.linkedinTarget': 'Actively targeting Brazilian prospects via social media qualifies the activity as marketing in Brazil, and may be interpreted as public solicitation. Not permitted for an unlicensed FSP.',
+    'live.invitees': '{n} invitees detected',
+
+    'comp.title': 'Compliance <em>audit trail</em>',
+    'comp.intro': 'Every consultation and every signed attestation is timestamped, hashed and stored locally in an immutable fashion. The JSON export enables transmission to the central compliance system for long-term archiving.',
+    'comp.s1': 'consultations', 'comp.s2': 'signed attestations', 'comp.s3': 'restricted verdicts',
+    'comp.export': '↓ Export JSON', 'comp.purge': '🗑 Purge',
+    'comp.empty': 'No entries. Consultations and attestations will appear here, archived in an immutable fashion.',
+    'comp.h.time': 'Timestamp', 'comp.h.verdict': 'Verdict', 'comp.h.action': 'Action / Context', 'comp.h.hash': 'Hash', 'comp.h.status': 'Status',
+    'comp.signed': 'Signed', 'comp.consult': 'consult.',
+    'comp.more': '⋯ {n} older entries (visible in the JSON export)',
+    'comp.purgeConfirm': '⚠ Irreversible action. In a production WORM system, this operation would require compliance officer approval. Confirm local log purge?',
+    'comp.purgeDone': 'Logs purged', 'comp.exported': '{n} entries exported',
+    'comp.signedToast': 'Attestation signed by {name}',
+
+    'modal.title': 'Compliance <em>attestation</em>',
+    'modal.intro': 'By signing below, you confirm that you have read the regulatory verdict and accept responsibility for the compliance of the contemplated action.',
+    'modal.action': 'Contemplated action', 'modal.verdict': 'Regulatory verdict',
+    'modal.context': 'Context', 'modal.sign': 'Electronic signature',
+    'modal.signph': 'RM full name',
+    'modal.notice': '⚐ This attestation will be timestamped, hashed (simulated SHA-256) and stored in the WORM log in an immutable fashion. No subsequent modification will be possible.',
+    'modal.cancel': 'Cancel', 'modal.confirm': 'Sign & archive'
+  }
+};
+
+// Current language state. Default to EN per latest user preference.
+let lang = 'en';
+function t(key, vars) {
+  let s = (I18N[lang] && I18N[lang][key]) || (I18N.en[key]) || key;
+  if (vars) for (const k in vars) s = s.replace('{'+k+'}', vars[k]);
+  return s;
+}
+
+/* Pre-filled quick-action queries per language (for the bot) */
+const BOT_QA_QUERIES = {
+  fr: {
+    'cold-calling': 'puis-je faire du cold calling',
+    'offshore': 'conseil offshore',
+    'event': 'puis-je organiser un événement',
+    'reverse': 'reverse solicitation',
+    'discretionary': 'mandat discrétionnaire',
+    'public-offering': 'offre publique'
+  },
+  en: {
+    'cold-calling': 'can I do cold calling',
+    'offshore': 'offshore advice',
+    'event': 'can I host an event',
+    'reverse': 'reverse solicitation',
+    'discretionary': 'discretionary mandate',
+    'public-offering': 'public offering'
+  }
+};
+
+/* Pre-filled live-decision suggestions */
+const LIVE_QUERIES = {
+  fr: {
+    'email-pitch': 'puis-je envoyer un email avec une présentation produit à un prospect brésilien',
+    'br-stock': 'le client me demande un conseil sur une action brésilienne',
+    'dinner-30': 'je veux inviter 30 prospects à un dîner de présentation à São Paulo',
+    'execute-fund': "exécuter un ordre d'achat de fonds offshore reçu par téléphone",
+    'recommend-mandate': 'recommander un mandat de gestion discrétionnaire',
+    'linkedin-target': 'poster sur LinkedIn pour cibler des prospects brésiliens'
+  },
+  en: {
+    'email-pitch': 'can I send an email with a product pitch to a Brazilian prospect',
+    'br-stock': 'the client is asking for advice on a Brazilian stock',
+    'dinner-30': 'I want to invite 30 prospects to a presentation dinner in São Paulo',
+    'execute-fund': 'execute a buy order on an offshore fund received by phone',
+    'recommend-mandate': 'recommend a discretionary management mandate',
+    'linkedin-target': 'post on LinkedIn to target Brazilian prospects'
+  }
+};
+
+/* ============================================================
+   DATA MODEL — Bilingual structure
+   ============================================================ */
+
+const COUNTRIES = {
+  BR: {
+    name: 'Brésil',
+    flag: '🇧🇷',
+    regulator: 'BCB / CVM',
+    source: 'KPMG Cross-Border Catalogue · BR · 02/2025',
+    // Global principle: cross-border activities not regulated as long as
+    // (a) transactions are conducted outside Brazil and
+    // (b) advice does not relate to Brazilian investments and
+    // (c) activity does not qualify as public offering
+    principle: "Territorialité. Cross-border autorisé si transactions hors Brésil + conseil offshore uniquement + pas d'offre publique.",
+    // Activities: status per (mode, contactType)
+    // status: ok | warn | no | na
+    categories: [
+      {
+        id: 'marketing', name: 'Marketing', num: '§2',
+        items: [
+          { ref:'2.1', name:'Campagne de marque générale',
+            desc:'Image / branding sans référence à un produit',
+            r:{ '1':{p:'ok'},'2':{p:'warn'},'3':{p:'warn'} },
+            note:'Permis. Éviter les termes laissant croire à une licence locale ("savings", "deposit", "credit", "bank").' },
+          { ref:'2.2', name:'Campagne publicitaire produits/services',
+            desc:'Publicité visant à promouvoir des produits',
+            r:{ '1':{p:'ok'},'2':{p:'no'},'3':{p:'no'} },
+            note:'Non recommandé. Risque de qualification d\'offre publique. Réservé aux FSP licenciés au Brésil.' },
+          { ref:'2.3', name:'Mass marketing (mailing, etc.)',
+            desc:'Envois massifs à destination de résidents',
+            r:{ '1':{p:'ok'},'2':{p:'no'},'3':{p:'no'} },
+            note:'Non recommandé. Une diffusion non ciblée à des destinataires indéterminés bascule en offre publique.' },
+          { ref:'2.4', name:'Marketing internet (site, réseaux sociaux)',
+            desc:'Présence digitale en cross-border',
+            r:{ '1':{p:'ok'},'2':{p:'warn'},'3':{p:'na'} },
+            note:'Permis si : (a) site hébergé hors Brésil, (b) ne cible pas directement les résidents BR, (c) pas d\'intention de marketer au Brésil.' },
+          { ref:'2.5', name:'Sponsoring',
+            desc:'Parrainage d\'événements ou initiatives',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé sans restriction particulière.' }
+        ]
+      },
+      {
+        id: 'events', name: 'Événements', num:'§3',
+        items: [
+          { ref:'3.1', name:'Organisation d\'événements sans produits/services',
+            desc:'Social, culturel, sportif, éducatif',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé : événements sans référence à un produit/service.' },
+          { ref:'3.2', name:'Événements avec promotion produits/services',
+            desc:'Présentation ou vente de produits du FSP',
+            r:{ '1':{p:'ok'},'2':{p:'no'},'3':{p:'no'} },
+            note:'Non autorisé sauf si fermé à un public sélectionné (clients/prospects identifiés) ET sans activité qualifiable de sollicitation ou conseil. Le placement privé reste seule la voie.' },
+          { ref:'3.3', name:'Participation à un événement tiers (speaker)',
+            desc:'Sans promotion des produits du FSP',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé en tant qu\'intervenant ou invité, sans activité promotionnelle.' }
+        ]
+      },
+      {
+        id: 'prospect', name: 'Prospection client', num:'§4',
+        items: [
+          { ref:'4.1', name:'Cold calling',
+            desc:'Contact d\'un prospect sans relation préalable',
+            r:{ '1':{p:'ok'},'2':{p:'warn',rOk:true},'3':{p:'warn',rOk:true} },
+            note:'Déconseillé en proactif : peut être perçu comme du marketing ou démarchage public. Reverse solicitation : autorisé.' },
+          { ref:'4.2', name:'Remettre une carte de visite à un prospect',
+            desc:'Échange de coordonnées',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé sans restriction.' },
+          { ref:'4.3', name:'Contact prospect pour socialiser',
+            desc:'Vœux, anniversaires, échanges informels',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'4.4', name:'Contact prospect sans sollicitation',
+            desc:'Échange général sur l\'économie, les marchés',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé tant qu\'il n\'y a pas promotion de produits ou services spécifiques du FSP.' },
+          { ref:'4.5', name:'Contact prospect avec sollicitation',
+            desc:'Présentation de produits/services',
+            r:{ '1':{p:'ok'},'2':{p:'warn',rOk:true},'3':{p:'warn',rOk:true} },
+            note:'Permis tant que l\'information ne porte pas sur des investissements brésiliens. Le conseil doit rester offshore. Aucune clause n\'interdit explicitement la sollicitation privée d\'un prospect brésilien.' }
+        ]
+      },
+      {
+        id: 'onboarding', name: 'Onboarding / Contractualisation', num:'§5',
+        items: [
+          { ref:'5.1', name:'Activités précontractuelles',
+            desc:'KYC, AML, identification, fiches fiscales, profil',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé. Demande d\'informations et fourniture de documents réglementaires.' },
+          { ref:'5.2', name:'Négociation des termes contractuels',
+            desc:'Frais, conditions financières',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'5.3', name:'Ouverture de relation (docs non signés)',
+            desc:'Fourniture de la documentation contractuelle',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' }
+        ]
+      },
+      {
+        id: 'existing', name: 'Services clients existants', num:'§6',
+        items: [
+          { ref:'6.1', name:'Contact client pour socialiser',
+            desc:'Vœux, anniversaires, courtoisie',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'6.2', name:'Contact client sans sollicitation',
+            desc:'Relationship management général',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé tant qu\'il ne comporte pas de promotion produits/services.' },
+          { ref:'6.3', name:'Contact client avec sollicitation',
+            desc:'Promotion des produits du FSP',
+            r:{ '1':{p:'ok'},'2':{p:'warn',rOk:true},'3':{p:'warn',rOk:true} },
+            note:'Permis tant que l\'information ne porte pas sur des investissements brésiliens. Le conseil doit rester offshore.' },
+          { ref:'6.4', name:'Éduquer/former le client',
+            desc:'Formation aux services financiers',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé sans sollicitation produit.' },
+          { ref:'6.5', name:'Fournir des documents client (factuels)',
+            desc:'Hors documents contractuels',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'6.6', name:'Fournir des documents réglementaires',
+            desc:'Fiches fiscales, KYC, etc.',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé : obligation réglementaire.' },
+          { ref:'6.7', name:'Négociation des termes (existing)',
+            desc:'Conditions financières, frais',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'6.8', name:'Évaluer le profil de risque du client',
+            desc:'Suitability profile',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'6.9', name:'Due diligence client (KYC/AML)',
+            desc:'Identification, documentation réglementaire',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' }
+        ]
+      },
+      {
+        id: 'banking', name: 'Comptes bancaires (incl. cartes débit)', num:'§7',
+        items: [
+          { ref:'7.1', name:'Matériel marketing comptes bancaires',
+            desc:'Information sur les comptes',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'7.2', name:'Docs contractuels non signés (new business)',
+            desc:'Ouverture de compte',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'7.3', name:'Docs contractuels non signés (existing business)',
+            desc:'Renouvellement, roll-over',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'7.4', name:'Accepter et transmettre des ordres de paiement',
+            desc:'Exécution hors du Brésil',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé. L\'exécution doit se faire hors du Brésil.' },
+          { ref:'7.5', name:'Rapports et documents factuels',
+            desc:'Relevés, valorisations',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'7.6', name:'Notification et clôture de compte',
+            desc:'Processus de clôture',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' }
+        ]
+      },
+      {
+        id: 'custody', name: 'Comptes titres / custody', num:'§8',
+        items: [
+          { ref:'8.1', name:'Matériel marketing comptes titres',
+            desc:'Information sur les comptes de garde',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'8.2', name:'Docs contractuels titres (new business)',
+            desc:'Ouverture de compte titres',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'8.3', name:'Docs contractuels titres (existing business)',
+            desc:'Renouvellement',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'8.4', name:'Rapports clients (factuels)',
+            desc:'Valorisations, opérations',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'8.5', name:'Notification de clôture compte titres',
+            desc:'Processus de clôture',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' }
+        ]
+      },
+      {
+        id: 'brokerage', name: 'Produits d\'investissement / Brokerage', num:'§9',
+        items: [
+          { ref:'9.1', name:'Matériel marketing produits d\'investissement',
+            desc:'Information sur produits/brokerage',
+            r:{ '1':{p:'ok'},'2':{p:'warn',rOk:true},'3':{p:'warn',rOk:true} },
+            note:'Investissements offshore uniquement. Pas de conseil sur titres brésiliens. Distribution autorisée en private one-to-one placement uniquement.' },
+          { ref:'9.2', name:'Docs contractuels brokerage (new)',
+            desc:'Nouveau compte brokerage',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'9.3', name:'Docs contractuels brokerage (existing)',
+            desc:'Renouvellement, roll-over',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'9.4', name:'Execution only (réception/transmission d\'ordres)',
+            desc:'Exécution hors Brésil',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé. L\'exécution doit se faire hors du Brésil.' },
+          { ref:'9.5', name:'Rapports factuels (transactions, valorisations)',
+            desc:'Reporting',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'9.6', name:'Notification d\'urgence (margin call, etc.)',
+            desc:'Événements critiques sur produits existants',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' }
+        ]
+      },
+      {
+        id: 'spot-advice', name: 'Spot Advice (conseil sans mandat)', num:'§10',
+        items: [
+          { ref:'10.1', name:'Conseil personnalisé sans produit spécifique',
+            desc:'Conseil général personnalisé',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'10.2', name:'Conseil personnalisé sur produit spécifique',
+            desc:'Recommandation d\'un titre ou produit',
+            r:{ '1':{p:'ok'},'2':{p:'warn',rOk:true},'3':{p:'warn',rOk:true} },
+            note:'Investissements offshore uniquement. Le conseil sur titres brésiliens n\'est pas permis. Private one-to-one placement uniquement.' }
+        ]
+      },
+      {
+        id: 'advisory-mandate', name: 'Mandat de conseil', num:'§11',
+        items: [
+          { ref:'11.1', name:'Matériel marketing mandats de conseil',
+            desc:'Information sur les agreements',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'11.2', name:'Docs contractuels mandat conseil (new)',
+            desc:'Nouveau mandat',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'11.3', name:'Docs contractuels mandat conseil (existing)',
+            desc:'Renouvellement',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'11.4', name:'Rendre du conseil personnalisé sous mandat',
+            desc:'Exécution du mandat de conseil',
+            r:{ '1':{p:'ok'},'2':{p:'warn',rOk:true},'3':{p:'warn',rOk:true} },
+            note:'Investissements offshore uniquement. Conseil sur titres brésiliens interdit. Private one-to-one placement.' },
+          { ref:'11.5', name:'Rapports factuels mandat',
+            desc:'Reporting sur le mandat',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' }
+        ]
+      },
+      {
+        id: 'research', name: 'Recherche financière', num:'§12',
+        items: [
+          { ref:'12.1', name:'Recherche économique générale sans recommandation',
+            desc:'Études macro, analyses sans pick',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'12.2', name:'Recherche avec recommandations de titres',
+            desc:'Stock picks, recommendations',
+            r:{ '1':{p:'ok'},'2':{p:'warn',rOk:true},'3':{p:'warn',rOk:true} },
+            note:'Investissements offshore uniquement. Pas de recommandation sur titres brésiliens. Private one-to-one.' }
+        ]
+      },
+      {
+        id: 'discretionary', name: 'Gestion discrétionnaire', num:'§13',
+        items: [
+          { ref:'13.1', name:'Prester de la gestion discrétionnaire',
+            desc:'Sous mandat de gestion signé',
+            r:{ '1':{p:'na'},'2':{p:'na'},'3':{p:'na'} },
+            note:'Non explicitement restreint par la loi brésilienne si effectué entièrement hors du Brésil sans implication du client.' },
+          { ref:'13.2', name:'Matériel marketing mandats discrétionnaires',
+            desc:'Information sur la gestion',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'13.3', name:'Docs contractuels discrétionnaire (new)',
+            desc:'Nouveau mandat',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'13.4', name:'Docs contractuels discrétionnaire (existing)',
+            desc:'Renouvellement',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'13.5', name:'Rapports factuels gestion',
+            desc:'Reporting de performance',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'13.6', name:'Relationship management / discussion portefeuille',
+            desc:'Discussion générale de performance',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé : information générale uniquement, hors discussion produit.' }
+        ]
+      },
+      {
+        id: 'loans', name: 'Crédits (mortgages, lombard, etc.)', num:'§14',
+        items: [
+          { ref:'14.1', name:'Matériel marketing crédits',
+            desc:'Information sur les prêts',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'14.2', name:'Docs contractuels crédit (new)',
+            desc:'Nouvelle ligne de crédit',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'14.3', name:'Docs contractuels crédit (existing)',
+            desc:'Renouvellement',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'14.4', name:'Rapports factuels crédit',
+            desc:'Reporting',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'14.5', name:'Notification d\'urgence crédit',
+            desc:'Margin call, update conditions',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' }
+        ]
+      },
+      {
+        id: 'cards', name: 'Cartes de crédit', num:'§15',
+        items: [
+          { ref:'15.1', name:'Matériel marketing cartes de crédit',
+            desc:'Information sur les cartes',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'15.2', name:'Docs contractuels cartes (new)',
+            desc:'Nouvelle carte',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'15.3', name:'Docs contractuels cartes (existing)',
+            desc:'Renouvellement',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'15.4', name:'Rapports factuels (relevés)',
+            desc:'Statements',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'15.5', name:'Envoi physique des cartes',
+            desc:'Livraison ou remplacement',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' }
+        ]
+      },
+      {
+        id: 'online', name: 'Accès en ligne', num:'§16',
+        items: [
+          { ref:'16.1', name:'Matériel marketing accès en ligne',
+            desc:'Information sur la plateforme',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'16.2', name:'Docs contractuels accès en ligne',
+            desc:'Sur services/produits existants',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'16.3', name:'Information factuelle accès en ligne',
+            desc:'Mots de passe, accès, etc.',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'16.4', name:'Accès en ligne en lecture seule',
+            desc:'Viewing function',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'16.5', name:'Accès en ligne pour paiements',
+            desc:'Plateforme transactionnelle',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'16.6', name:'Accès en ligne pour trading',
+            desc:'Plateforme de trading',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' }
+        ]
+      },
+      {
+        id: 'wealth', name: 'Wealth Advisory', num:'§17',
+        items: [
+          { ref:'17.1', name:'Matériel marketing wealth advisory',
+            desc:'Relocation, succession, planning',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'17.2', name:'Docs contractuels wealth (new)',
+            desc:'Nouveau mandat',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'17.3', name:'Docs contractuels wealth (existing)',
+            desc:'Renouvellement',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'17.4', name:'Rapports factuels wealth',
+            desc:'Reporting',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' }
+        ]
+      },
+      {
+        id: 'third-party-ref', name: 'Référencement par un tiers (sans accord)', num:'§18',
+        items: [
+          { ref:'18.1', name:'Introduction par une personne sans intention commerciale',
+            desc:'Client existant, ami, etc.',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé : pas d\'accord, pas de rémunération.' }
+        ]
+      },
+      {
+        id: 'introducer', name: 'Accord avec apporteur d\'affaires (finder)', num:'§19',
+        items: [
+          { ref:'19.1', name:'Accord avec un business introducer',
+            desc:'Apporteur domicilié au BR ou ailleurs',
+            r:{ '1':{p:'na'},'2':{p:'na'},'3':{p:'na'} },
+            note:'Permis et non réglementé. Le tiers reste cependant soumis aux mêmes restrictions cross-border que le FSP.' },
+          { ref:'19.2', name:'Référencement de prospect par l\'introducer',
+            desc:'Apport de leads',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'19.3', name:'Présentation des services par l\'introducer',
+            desc:'Promotion via l\'apporteur',
+            r:{ '1':{p:'ok'},'2':{p:'warn',rOk:true},'3':{p:'warn',rOk:true} },
+            note:'Permis mais vigilance : la communication ne doit pas se qualifier d\'offre publique ni de conseil sur titres BR.' },
+          { ref:'19.4', name:'Délégation des formalités d\'ouverture de compte',
+            desc:'KYC, identification via l\'introducer',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'19.5', name:'Paiement de fees à l\'introducer',
+            desc:'Rémunération pour apport',
+            r:{ '1':{p:'na'},'2':{p:'na'},'3':{p:'na'} },
+            note:'Non réglementé. Permis.' }
+        ]
+      },
+      {
+        id: 'eam', name: 'Accord avec EAM / conseiller externe', num:'§20',
+        items: [
+          { ref:'20.1', name:'Accord avec un EAM ou conseiller financier',
+            desc:'Domicilié au BR ou ailleurs',
+            r:{ '1':{p:'na'},'2':{p:'na'},'3':{p:'na'} },
+            note:'Permis et non réglementé. L\'EAM reste soumis aux restrictions cross-border.' },
+          { ref:'20.2', name:'Référencement de prospect par l\'EAM',
+            desc:'Apport via le conseiller externe',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'20.3', name:'Présentation des services par l\'EAM',
+            desc:'Promotion via l\'EAM',
+            r:{ '1':{p:'ok'},'2':{p:'warn',rOk:true},'3':{p:'warn',rOk:true} },
+            note:'Permis mais vigilance : la communication ne doit pas se qualifier d\'offre publique ni de conseil sur titres BR.' },
+          { ref:'20.4', name:'Délégation à l\'EAM des formalités d\'ouverture',
+            desc:'KYC, identification',
+            r:{ '1':{p:'ok'},'2':{p:'ok'},'3':{p:'ok'} },
+            note:'Autorisé.' },
+          { ref:'20.5', name:'Paiement de fees à l\'EAM',
+            desc:'Rémunération de l\'EAM',
+            r:{ '1':{p:'na'},'2':{p:'na'},'3':{p:'na'} },
+            note:'Non réglementé. Permis.' }
+        ]
+      }
+    ]
+  }
+  // Other countries can be added here with the same structure
+  // FR: { ... }, DE: { ... }, US: { ... }
+};
+
+/* ============================================================
+   EN translation overrides for the data model
+   Indexed by [countryCode][catId or item ref]
+   ============================================================ */
+
+const EN_OVERRIDES = {
+  BR: {
+    countryName: 'Brazil',
+    principle: 'Territoriality. Cross-border permitted if transactions occur outside Brazil + offshore advice only + no public offering.',
+    categories: {
+      'marketing': 'Marketing',
+      'events': 'Events',
+      'prospect': 'Client prospecting',
+      'onboarding': 'Onboarding / Contracting',
+      'existing': 'Services to existing clients',
+      'banking': 'Banking accounts (incl. debit cards)',
+      'custody': 'Securities / custody accounts',
+      'brokerage': 'Investment products / Brokerage',
+      'spot-advice': 'Spot Advice (no mandate)',
+      'advisory-mandate': 'Advisory mandate',
+      'research': 'Financial research',
+      'discretionary': 'Discretionary management',
+      'loans': 'Loans (mortgages, lombard, etc.)',
+      'cards': 'Credit cards',
+      'online': 'Online access',
+      'wealth': 'Wealth Advisory',
+      'third-party-ref': 'Third-party referral (no agreement)',
+      'introducer': 'Agreement with business introducer (finder)',
+      'eam': 'Agreement with EAM / external adviser'
+    },
+    items: {
+      '2.1': { name:'General brand image campaign', desc:'Image / branding without product reference', note:'Permitted. Avoid terms that may suggest a local license ("savings", "deposit", "credit", "bank").' },
+      '2.2': { name:'Products/services advertising campaign', desc:'Advertising aimed at promoting products', note:'Not recommended. Risk of being qualified as a public offering. Restricted to FSPs licensed in Brazil.' },
+      '2.3': { name:'Mass marketing (mailing, etc.)', desc:'Bulk communications targeted at residents', note:'Not recommended. Untargeted distribution to undetermined recipients tips into public offering territory.' },
+      '2.4': { name:'Internet marketing (website, social media)', desc:'Digital presence on a cross-border basis', note:'Permitted if: (a) website hosted outside Brazil, (b) does not directly target BR residents, (c) no intent to market in Brazil.' },
+      '2.5': { name:'Sponsoring', desc:'Sponsorship of events or initiatives', note:'Permitted with no specific restriction.' },
+      '3.1': { name:'Hosting events without product reference', desc:'Social, cultural, sports, educational', note:'Permitted: events without reference to a product/service.' },
+      '3.2': { name:'Events with product/service promotion', desc:"FSP product presentation or sale", note:"Not permitted unless restricted to a selected audience (identified clients/prospects) AND without any activity qualifying as solicitation or advice. Private placement remains the only route." },
+      '3.3': { name:'Participation in a third-party event (speaker)', desc:"Without promoting the FSP's products", note:'Permitted as a speaker or guest, without promotional activity.' },
+      '4.1': { name:'Cold calling', desc:'Contacting a prospect without prior relationship', note:'Discouraged when proactive: may be perceived as marketing or public solicitation. Reverse solicitation: permitted.' },
+      '4.2': { name:'Handing a business card to a prospect', desc:'Exchange of contact details', note:'Permitted with no restriction.' },
+      '4.3': { name:'Prospect contact for socializing', desc:'Greetings, birthdays, informal exchanges', note:'Permitted.' },
+      '4.4': { name:'Prospect contact without solicitation', desc:'General exchange on economy, markets', note:'Permitted provided there is no promotion of specific FSP products or services.' },
+      '4.5': { name:'Prospect contact with solicitation', desc:'Presentation of products/services', note:'Permitted as long as the information does not relate to Brazilian investments. Advice must remain offshore. No clause explicitly forbids private solicitation of a Brazilian prospect.' },
+      '5.1': { name:'Pre-contractual activities', desc:'KYC, AML, identification, tax forms, profile', note:'Permitted. Requesting information and providing regulatory documents.' },
+      '5.2': { name:'Negotiation of contractual terms', desc:'Fees, financial conditions', note:'Permitted.' },
+      '5.3': { name:'Relationship opening (unsigned docs)', desc:'Provision of contractual documentation', note:'Permitted.' },
+      '6.1': { name:'Client contact for socializing', desc:'Greetings, birthdays, courtesy', note:'Permitted.' },
+      '6.2': { name:'Client contact without solicitation', desc:'General relationship management', note:'Permitted provided no product/service promotion is involved.' },
+      '6.3': { name:'Client contact with solicitation', desc:'Promotion of FSP products', note:'Permitted as long as the information does not relate to Brazilian investments. Advice must remain offshore.' },
+      '6.4': { name:'Educating/training the client', desc:'Training on financial services', note:'Permitted without product solicitation.' },
+      '6.5': { name:'Providing client documents (factual)', desc:'Excluding contractual documents', note:'Permitted.' },
+      '6.6': { name:'Providing regulatory documents', desc:'Tax forms, KYC, etc.', note:'Permitted: regulatory obligation.' },
+      '6.7': { name:'Negotiation of terms (existing)', desc:'Financial conditions, fees', note:'Permitted.' },
+      '6.8': { name:"Assessing the client's risk profile", desc:'Suitability profile', note:'Permitted.' },
+      '6.9': { name:'Client due diligence (KYC/AML)', desc:'Identification, regulatory documentation', note:'Permitted.' },
+      '7.1': { name:'Marketing material for banking accounts', desc:'Information about accounts', note:'Permitted.' },
+      '7.2': { name:'Unsigned contractual docs (new business)', desc:'Account opening', note:'Permitted.' },
+      '7.3': { name:'Unsigned contractual docs (existing business)', desc:'Renewal, roll-over', note:'Permitted.' },
+      '7.4': { name:'Accepting and forwarding payment orders', desc:'Execution outside Brazil', note:'Permitted. Execution must occur outside Brazil.' },
+      '7.5': { name:'Factual reports and documents', desc:'Statements, valuations', note:'Permitted.' },
+      '7.6': { name:'Account closing notification', desc:'Closing process', note:'Permitted.' },
+      '8.1': { name:'Marketing material for securities accounts', desc:'Information about custody accounts', note:'Permitted.' },
+      '8.2': { name:'Securities account contractual docs (new)', desc:'Opening of securities account', note:'Permitted.' },
+      '8.3': { name:'Securities account contractual docs (existing)', desc:'Renewal', note:'Permitted.' },
+      '8.4': { name:'Client reports (factual)', desc:'Valuations, corporate actions', note:'Permitted.' },
+      '8.5': { name:'Securities account closing notification', desc:'Closing process', note:'Permitted.' },
+      '9.1': { name:'Marketing material for investment products', desc:'Information about products/brokerage', note:'Offshore investments only. No advice on Brazilian securities. Distribution permitted on a private one-to-one placement basis only.' },
+      '9.2': { name:'Brokerage contractual docs (new)', desc:'New brokerage account', note:'Permitted.' },
+      '9.3': { name:'Brokerage contractual docs (existing)', desc:'Renewal, roll-over', note:'Permitted.' },
+      '9.4': { name:'Execution only (order reception/transmission)', desc:'Execution outside Brazil', note:'Permitted. Execution must occur outside Brazil.' },
+      '9.5': { name:'Factual reports (transactions, valuations)', desc:'Reporting', note:'Permitted.' },
+      '9.6': { name:'Urgency notification (margin call, etc.)', desc:'Critical events on existing products', note:'Permitted.' },
+      '10.1': { name:'Personalized advice without specific product', desc:'General personalized advice', note:'Permitted.' },
+      '10.2': { name:'Personalized advice on a specific product', desc:'Recommendation of a security or product', note:'Offshore investments only. Advice on Brazilian securities not permitted. Private one-to-one placement only.' },
+      '11.1': { name:'Marketing material for advisory mandates', desc:'Information about agreements', note:'Permitted.' },
+      '11.2': { name:'Advisory mandate contractual docs (new)', desc:'New mandate', note:'Permitted.' },
+      '11.3': { name:'Advisory mandate contractual docs (existing)', desc:'Renewal', note:'Permitted.' },
+      '11.4': { name:'Delivering personalized advice under mandate', desc:'Execution of the advisory mandate', note:'Offshore investments only. Advice on Brazilian securities forbidden. Private one-to-one placement.' },
+      '11.5': { name:'Factual mandate reporting', desc:'Reporting on the mandate', note:'Permitted.' },
+      '12.1': { name:'General economic research without recommendation', desc:'Macro analyses, no stock pick', note:'Permitted.' },
+      '12.2': { name:'Research with security recommendations', desc:'Stock picks, recommendations', note:'Offshore investments only. No recommendation on Brazilian securities. Private one-to-one.' },
+      '13.1': { name:'Providing discretionary management', desc:'Under signed management mandate', note:'Not explicitly restricted under Brazilian law if performed entirely outside Brazil without client involvement.' },
+      '13.2': { name:'Marketing material for discretionary mandates', desc:'Information about management', note:'Permitted.' },
+      '13.3': { name:'Discretionary contractual docs (new)', desc:'New mandate', note:'Permitted.' },
+      '13.4': { name:'Discretionary contractual docs (existing)', desc:'Renewal', note:'Permitted.' },
+      '13.5': { name:'Factual management reports', desc:'Performance reporting', note:'Permitted.' },
+      '13.6': { name:'Relationship management / portfolio discussion', desc:'General performance discussion', note:'Permitted: general information only, excluding product discussion.' },
+      '14.1': { name:'Marketing material for loans', desc:'Information about credit', note:'Permitted.' },
+      '14.2': { name:'Loan contractual docs (new)', desc:'New credit facility', note:'Permitted.' },
+      '14.3': { name:'Loan contractual docs (existing)', desc:'Renewal', note:'Permitted.' },
+      '14.4': { name:'Factual loan reports', desc:'Reporting', note:'Permitted.' },
+      '14.5': { name:'Urgency notification (loan)', desc:'Margin call, terms update', note:'Permitted.' },
+      '15.1': { name:'Marketing material for credit cards', desc:'Information about cards', note:'Permitted.' },
+      '15.2': { name:'Card contractual docs (new)', desc:'New card', note:'Permitted.' },
+      '15.3': { name:'Card contractual docs (existing)', desc:'Renewal', note:'Permitted.' },
+      '15.4': { name:'Factual reports (statements)', desc:'Statements', note:'Permitted.' },
+      '15.5': { name:'Physical card delivery', desc:'Delivery or replacement', note:'Permitted.' },
+      '16.1': { name:'Marketing material for online access', desc:'Information about the platform', note:'Permitted.' },
+      '16.2': { name:'Online access contractual docs', desc:'For existing services/products', note:'Permitted.' },
+      '16.3': { name:'Factual online access information', desc:'Passwords, access, etc.', note:'Permitted.' },
+      '16.4': { name:'Read-only online access', desc:'Viewing function', note:'Permitted.' },
+      '16.5': { name:'Online access for payments', desc:'Transactional platform', note:'Permitted.' },
+      '16.6': { name:'Online access for trading', desc:'Trading platform', note:'Permitted.' },
+      '17.1': { name:'Marketing material for wealth advisory', desc:'Relocation, succession, planning', note:'Permitted.' },
+      '17.2': { name:'Wealth advisory contractual docs (new)', desc:'New mandate', note:'Permitted.' },
+      '17.3': { name:'Wealth advisory contractual docs (existing)', desc:'Renewal', note:'Permitted.' },
+      '17.4': { name:'Factual wealth reporting', desc:'Reporting', note:'Permitted.' },
+      '18.1': { name:'Introduction by a person with no commercial intent', desc:'Existing client, friend, etc.', note:'Permitted: no agreement, no compensation.' },
+      '19.1': { name:'Agreement with a business introducer', desc:'Introducer domiciled in BR or elsewhere', note:'Permitted and unregulated. The third party remains, however, subject to the same cross-border restrictions as the FSP.' },
+      '19.2': { name:'Prospect referral by the introducer', desc:'Lead generation', note:'Permitted.' },
+      '19.3': { name:'Service presentation by the introducer', desc:'Promotion via the introducer', note:'Permitted but caution required: the communication must not qualify as a public offering nor as advice on BR securities.' },
+      '19.4': { name:'Delegation of account opening formalities', desc:'KYC, identification via the introducer', note:'Permitted.' },
+      '19.5': { name:'Paying fees to the introducer', desc:'Compensation for referral', note:'Not regulated. Permitted.' },
+      '20.1': { name:'Agreement with an EAM or financial adviser', desc:'Domiciled in BR or elsewhere', note:'Permitted and unregulated. The EAM remains subject to cross-border restrictions.' },
+      '20.2': { name:'Prospect referral by the EAM', desc:'Referral via the external adviser', note:'Permitted.' },
+      '20.3': { name:'Service presentation by the EAM', desc:'Promotion via the EAM', note:'Permitted but caution required: the communication must not qualify as a public offering nor as advice on BR securities.' },
+      '20.4': { name:'Delegation to the EAM of account opening formalities', desc:'KYC, identification', note:'Permitted.' },
+      '20.5': { name:'Paying fees to the EAM', desc:'EAM compensation', note:'Not regulated. Permitted.' }
+    }
+  }
+};
+
+// Bilingual helpers
+function tCatName(countryCode, cat) {
+  if (lang === 'en' && EN_OVERRIDES[countryCode] && EN_OVERRIDES[countryCode].categories[cat.id]) {
+    return EN_OVERRIDES[countryCode].categories[cat.id];
+  }
+  return cat.name;
+}
+function tItem(countryCode, item) {
+  if (lang === 'en' && EN_OVERRIDES[countryCode] && EN_OVERRIDES[countryCode].items[item.ref]) {
+    const o = EN_OVERRIDES[countryCode].items[item.ref];
+    return { name: o.name || item.name, desc: o.desc || item.desc, note: o.note || item.note };
+  }
+  return { name: item.name, desc: item.desc, note: item.note };
+}
+
+// i18n-aware label helpers (replace static MODE_LABELS, etc.)
+function modeLabel(m, kind /* 'short' | 'full' */) {
+  return t('mode.' + (kind || 'short') + '.' + m);
+}
+function contactLabel(c) { return t('contact.short.' + c); }
+function statusLabel(s) { return t('status.' + s); }
+
+const COUNTRY_FLAGS = {
+  BR:'🇧🇷', CH:'🇨🇭', LU:'🇱🇺', SG:'🇸🇬', HK:'🇭🇰', UK:'🇬🇧', US:'🇺🇸', FR:'🇫🇷', DE:'🇩🇪', AE:'🇦🇪'
+};
+
+// Pure country names (no flag) per language
+const COUNTRY_NAMES_BY_LANG = {
+  fr: { BR:'Brésil', CH:'Suisse', LU:'Luxembourg', SG:'Singapour', HK:'Hong Kong', UK:'Royaume-Uni', US:'États-Unis', FR:'France', DE:'Allemagne', AE:'Émirats Arabes Unis' },
+  en: { BR:'Brazil', CH:'Switzerland', LU:'Luxembourg', SG:'Singapore', HK:'Hong Kong', UK:'United Kingdom', US:'United States', FR:'France', DE:'Germany', AE:'United Arab Emirates' }
+};
+function countryName(code) {
+  return (COUNTRY_NAMES_BY_LANG[lang] && COUNTRY_NAMES_BY_LANG[lang][code]) || code;
+}
+const COUNTRY_NAMES = new Proxy({}, { get: (_, code) => countryName(code) });
+
+// Backwards compatibility shims
+const MODE_LABELS = new Proxy({}, {
+  get: (_, m) => ({ short: modeLabel(m, 'short'), full: modeLabel(m, 'full') })
+});
+const CONTACT_LABELS = new Proxy({}, { get: (_, c) => contactLabel(c) });
+const STATUS_LABELS = new Proxy({}, {
+  get: (_, s) => ({ label: statusLabel(s), cls: s })
+});
+
+/* ============================================================
+   STATE
+   ============================================================ */
+
+const state = {
+  clientCountry: 'BR',
+  rmCountry: 'CH',
+  mode: '2',         // '1','2','3'
+  contact: 'proactive', // 'proactive','reverse'
+  filter: 'all'
+};
+
+/* ============================================================
+   RULE RESOLUTION ENGINE
+   ============================================================ */
+
+function resolveStatus(item, mode, contact) {
+  const rule = item.r[mode];
+  if (!rule) return 'na';
+
+  // If status is na, return as-is
+  if (rule.p === 'na') return 'na';
+
+  // In reverse solicitation mode, restrictions are often lifted
+  if (contact === 'reverse' && rule.rOk) {
+    return 'ok';
+  }
+
+  return rule.p;
+}
+
+function getActivityNote(item, mode, contact, countryCode) {
+  const status = resolveStatus(item, mode, contact);
+  const tx = tItem(countryCode || state.clientCountry, item);
+  let note = tx.note || '';
+
+  if (contact === 'reverse' && item.r[mode] && item.r[mode].rOk && item.r[mode].p !== 'ok') {
+    const prefix = lang === 'fr'
+      ? '✓ En reverse solicitation, cette activité est généralement permise. '
+      : '✓ Under reverse solicitation, this activity is generally permitted. ';
+    note = prefix + note;
+  }
+
+  return note;
+}
+
+/* ============================================================
+   RENDERING
+   ============================================================ */
+
+function renderMatrix() {
+  const container = document.getElementById('matrix-container');
+  const country = COUNTRIES[state.clientCountry];
+  if (!country) {
+    container.innerHTML = '<p style="color:var(--muted); padding:24px">' + t('matrix.unimplemented') + '</p>';
+    return;
+  }
+
+  const actSingular = lang === 'fr' ? 'activité' : 'activity';
+  const actPlural   = lang === 'fr' ? 'activités' : 'activities';
+  const verdictMode = state.contact === 'proactive' ? t('verdict.proact') : t('verdict.reverse');
+
+  let html = '';
+  country.categories.forEach(cat => {
+    const catName = tCatName(state.clientCountry, cat);
+    html += `<div class="category" data-cat="${cat.id}">`;
+    html += `<div class="category-head">
+               <span>${catName}</span>
+               <span class="cat-num">${cat.num}</span>
+               <span class="cat-count">${cat.items.length} ${cat.items.length>1?actPlural:actSingular}</span>
+             </div>`;
+
+    cat.items.forEach((item) => {
+      const status = resolveStatus(item, state.mode, state.contact);
+      const statusInfo = STATUS_LABELS[status];
+      const note = getActivityNote(item, state.mode, state.contact);
+      const tx = tItem(state.clientCountry, item);
+
+      html += `<div class="activity-row" data-status="${status}" data-ref="${item.ref}">
+        <div class="activity-info">
+          <div class="activity-name">${tx.name}</div>
+          <div class="activity-desc">${tx.desc}</div>
+          <span class="activity-ref">${country.source.split('·')[0].trim()} · ${item.ref}</span>
+        </div>
+        <div class="verdict">
+          <span class="verdict-mode">Mode ${state.mode} · ${verdictMode}</span>
+          <span class="verdict-status ${statusInfo.cls}">${statusInfo.label}</span>
+        </div>
+        <div></div>
+        <button class="expand-btn" aria-label="Details">+</button>
+        <div class="activity-detail">${note}</div>
+      </div>`;
+    });
+
+    html += `</div>`;
+  });
+
+  container.innerHTML = html;
+
+  // Bind expand
+  container.querySelectorAll('.activity-row').forEach(row => {
+    row.addEventListener('click', () => row.classList.toggle('expanded'));
+  });
+
+  applyFilter();
+}
+
+function applyFilter() {
+  const f = state.filter;
+  document.querySelectorAll('.activity-row').forEach(row => {
+    if (f === 'all' || row.dataset.status === f) {
+      row.classList.remove('hidden');
+    } else {
+      row.classList.add('hidden');
+    }
+  });
+
+  // Hide empty categories
+  document.querySelectorAll('.category').forEach(cat => {
+    const visible = cat.querySelectorAll('.activity-row:not(.hidden)').length;
+    cat.style.display = visible ? '' : 'none';
+  });
+}
+
+function updateContext() {
+  document.getElementById('sum-client').textContent = `${COUNTRY_FLAGS[state.clientCountry]} ${countryName(state.clientCountry)}`;
+  document.getElementById('sum-rm').textContent = `${COUNTRY_FLAGS[state.rmCountry]} ${countryName(state.rmCountry)}`;
+  document.getElementById('sum-mode').textContent = modeLabel(state.mode, 'short');
+  document.getElementById('sum-contact').textContent = contactLabel(state.contact);
+
+  const action = state.contact === 'proactive' ? t('matrix.context.proactive') : t('matrix.context.reverse');
+  const ctx = t('matrix.context', {
+    rm: COUNTRY_FLAGS[state.rmCountry],
+    action: action,
+    client: COUNTRY_FLAGS[state.clientCountry],
+    mode: modeLabel(state.mode, 'full').toLowerCase()
+  });
+  document.getElementById('matrix-context').textContent = ctx;
+}
+
+/* ============================================================
+   EVENT BINDINGS
+   ============================================================ */
+
+document.getElementById('sel-client-country').addEventListener('change', e => {
+  state.clientCountry = e.target.value;
+  updateContext();
+  renderMatrix();
+});
+
+document.getElementById('sel-rm-country').addEventListener('change', e => {
+  state.rmCountry = e.target.value;
+  updateContext();
+});
+
+document.querySelectorAll('#interaction-pills .pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('#interaction-pills .pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    state.mode = p.dataset.mode;
+    updateContext();
+    renderMatrix();
+  });
+});
+
+document.querySelectorAll('#contact-pills .pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('#contact-pills .pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    state.contact = p.dataset.contact;
+    updateContext();
+    renderMatrix();
+  });
+});
+
+document.querySelectorAll('.filter-chip').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('.filter-chip').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+    state.filter = c.dataset.filter;
+    applyFilter();
+  });
+});
+
+/* ============================================================
+   BOT — Scripted intent matching
+   ============================================================ */
+
+const BOT_INTENTS = [
+  {
+    keywords: ['cold call', 'démarchage', 'demarchage', 'prospect froid', 'appel à froid', 'cold calling'],
+    answer: {
+      fr: () => {
+        if (state.contact === 'reverse') {
+          return `En reverse solicitation, le <strong>cold calling</strong> n'a plus de sens (par définition c'est le client qui initie). Si vous voulez parler de contact proactif d'un prospect 🇧🇷 : <span class="verdict-inline warn">⚠ Restreint</span> en cross-border et lors d'un voyage au Brésil. Le manuel KPMG <strong>déconseille</strong> explicitement le cold calling — risque de qualification de marketing ou de démarchage public. Réf. §4.1`;
+        }
+        return `Cold calling d'un prospect 🇧🇷 en proactif : <span class="verdict-inline warn">⚠ Déconseillé</span>. Le manuel KPMG indique qu'une telle approche peut être interprétée comme du marketing ou du démarchage public, et augmente significativement le risque pour un FSP non licencié. Préférez : (a) attendre une reverse solicitation, (b) passer par un introducer, (c) socialiser sans solliciter. Réf. §4.1`;
+      },
+      en: () => {
+        if (state.contact === 'reverse') {
+          return `Under reverse solicitation, <strong>cold calling</strong> doesn't really apply (by definition the client initiates). If you mean proactive contact of a 🇧🇷 prospect: <span class="verdict-inline warn">⚠ Restricted</span> in cross-border and during a trip to Brazil. The KPMG manual explicitly <strong>discourages</strong> cold calling — risk of being qualified as marketing or public solicitation. Ref. §4.1`;
+        }
+        return `Cold calling a 🇧🇷 prospect proactively: <span class="verdict-inline warn">⚠ Discouraged</span>. The KPMG manual states that such an approach may be interpreted as marketing or public solicitation, and significantly increases the risk for an unlicensed FSP. Prefer: (a) wait for reverse solicitation, (b) use an introducer, (c) socialize without soliciting. Ref. §4.1`;
+      }
+    }
+  },
+  {
+    keywords: ['advisory offshore', 'conseil offshore', 'investissement offshore', 'titres étrangers', 'offshore', 'offshore advice', 'foreign securities'],
+    answer: {
+      fr: () => `Le conseil sur <strong>investissements offshore</strong> est <span class="verdict-inline ok">✓ Autorisé</span> pour un client 🇧🇷, à condition de respecter le format <strong>private one-to-one placement</strong>.<br><br>Ce qui reste <span class="verdict-inline no">✕ Interdit</span> sans licence locale : tout conseil portant sur des <strong>titres ou investissements brésiliens</strong>. La règle est nette : un FSP non licencié au Brésil ne peut conseiller que sur des actifs offshore. Réf. §10.2 / §11.4`,
+      en: () => `Advice on <strong>offshore investments</strong> is <span class="verdict-inline ok">✓ Permitted</span> for a 🇧🇷 client, provided the <strong>private one-to-one placement</strong> format is respected.<br><br>What remains <span class="verdict-inline no">✕ Prohibited</span> without a local license: any advice on <strong>Brazilian securities or investments</strong>. The rule is clear: an FSP without a Brazilian license may only advise on offshore assets. Ref. §10.2 / §11.4`
+    }
+  },
+  {
+    keywords: ['événement', 'evenement', 'event', 'organiser un événement', 'séminaire', 'seminaire', 'host event', 'dinner', 'seminar'],
+    answer: {
+      fr: () => `Pour organiser un événement avec des clients/prospects 🇧🇷 :<br><br>• <strong>Sans référence produit</strong> (social, culturel, sportif) : <span class="verdict-inline ok">✓ Autorisé</span> sans condition (§3.1)<br>• <strong>Avec promotion produits/services</strong> : <span class="verdict-inline no">✕ Non autorisé</span> s'il est ouvert au public. Permis uniquement avec un public sélectionné (clients/prospects identifiés) ET sans activité qualifiable de sollicitation publique. Reste du domaine du placement privé. (§3.2)<br>• <strong>Participation en tant que speaker</strong> à un événement tiers, sans promotion : <span class="verdict-inline ok">✓ Autorisé</span> (§3.3)`,
+      en: () => `To host an event with 🇧🇷 clients/prospects:<br><br>• <strong>Without product reference</strong> (social, cultural, sports): <span class="verdict-inline ok">✓ Permitted</span> unconditionally (§3.1)<br>• <strong>With product/service promotion</strong>: <span class="verdict-inline no">✕ Not permitted</span> if open to the public. Allowed only with a selected audience (identified clients/prospects) AND without any activity qualifying as public solicitation. Remains in the private placement domain. (§3.2)<br>• <strong>Speaker participation</strong> at a third-party event, without promotion: <span class="verdict-inline ok">✓ Permitted</span> (§3.3)`
+    }
+  },
+  {
+    keywords: ['reverse solicitation', 'reverse', 'client initie', 'demande du client', 'client initiates'],
+    answer: {
+      fr: () => `La <strong>reverse solicitation</strong> est un mode d'interaction où le client est à l'origine de la demande. C'est une protection juridique forte :<br><br>• Le démarchage proactif (cold calling, sollicitation de produits) <span class="verdict-inline warn">⚠ devient ✓ autorisé</span> en reverse<br>• L'execution-only, les rapports factuels, la documentation restent autorisés<br>• <strong>Limite incontournable</strong> : même en reverse, le conseil reste cantonné aux investissements <em>offshore</em>. Le conseil sur titres brésiliens n'est jamais permis sans licence locale.<br><br>📌 <strong>Bonne pratique</strong> : documenter systématiquement l'origine de la demande (email, demande écrite, etc.).`,
+      en: () => `<strong>Reverse solicitation</strong> is an interaction mode where the client originates the request. It is a strong legal safeguard:<br><br>• Proactive solicitation (cold calling, product solicitation) <span class="verdict-inline warn">⚠ becomes ✓ permitted</span> in reverse mode<br>• Execution-only, factual reports and documentation remain permitted<br>• <strong>Unavoidable limit</strong>: even in reverse, advice remains restricted to <em>offshore</em> investments. Advice on Brazilian securities is never permitted without a local license.<br><br>📌 <strong>Best practice</strong>: systematically document the origin of the request (email, written request, etc.).`
+    }
+  },
+  {
+    keywords: ['discretionary', 'discrétionnaire', 'discretionnaire', 'gestion sous mandat', 'mandat de gestion', 'discretionary mandate'],
+    answer: {
+      fr: () => `La <strong>gestion discrétionnaire</strong> sous mandat signé pour un client 🇧🇷 : <span class="verdict-inline ok">✓ Non restreinte</span> par la loi brésilienne, à condition d'être <strong>exécutée entièrement hors du Brésil</strong> et <strong>sans implication du client</strong> dans les décisions d'investissement (c'est l'essence du discrétionnaire).<br><br>Ce qui reste encadré :<br>• Le matériel marketing du mandat (autorisé)<br>• La discussion de performance avec le client (général uniquement, hors discussion produit spécifique)<br>• Toute sollicitation produit basculerait en spot advice ou mandat de conseil. Réf. §13.1 / §13.6`,
+      en: () => `<strong>Discretionary management</strong> under a signed mandate for a 🇧🇷 client: <span class="verdict-inline ok">✓ Not restricted</span> under Brazilian law, provided it is <strong>executed entirely outside Brazil</strong> and <strong>without client involvement</strong> in investment decisions (the essence of discretionary management).<br><br>What remains framed:<br>• Marketing material for the mandate (permitted)<br>• Performance discussion with the client (general only, excluding specific product discussion)<br>• Any product solicitation would tip into spot advice or advisory mandate territory. Ref. §13.1 / §13.6`
+    }
+  },
+  {
+    keywords: ['offre publique', 'public offering', 'public offer', 'distribution publique'],
+    answer: {
+      fr: () => `Une opération bascule en <strong>offre publique</strong> (Opinion CVM 32/33 et Résolution 160/22) dès qu'un de ces éléments est présent :<br><br>① <strong>Listes / bulletins / prospectus / publicités</strong> adressés au public, par tout moyen<br>② <strong>Recherche d'acquéreurs indéterminés</strong> via employés, agents ou représentants<br>③ <strong>Négociations dans des locaux publics</strong>, internet, réseaux sociaux ou apps à des destinataires indéterminés<br><br>Internet : permis uniquement si page protégée + sans publicité + mention claire que la page ne s'adresse pas au public général.<br><br>Conséquence : <span class="verdict-inline no">✕ Enregistrement CVM requis</span> ou abstention. La voie privée (one-to-one placement) reste la seule praticable sans licence.`,
+      en: () => `A transaction tips into <strong>public offering</strong> (Opinion CVM 32/33 and Resolution 160/22) as soon as any of these elements is present:<br><br>① <strong>Lists / bulletins / prospectuses / advertisements</strong> addressed to the public, by any means<br>② <strong>Search for undetermined buyers</strong> via employees, agents or representatives<br>③ <strong>Negotiations in public premises</strong>, internet, social media or apps to undetermined recipients<br><br>Internet: permitted only if the page is protected + free of advertising + clearly indicates that it is not for the general public.<br><br>Consequence: <span class="verdict-inline no">✕ CVM registration required</span> or abstention. The private route (one-to-one placement) remains the only practicable one without a license.`
+    }
+  },
+  {
+    keywords: ['exécution', 'execution', 'execution only', 'ordres', 'order'],
+    answer: {
+      fr: () => `L'<strong>execution-only</strong> pour un client 🇧🇷 : <span class="verdict-inline ok">✓ Autorisé</span> dans tous les modes.<br><br>Conditions : (a) l'exécution se fait <strong>hors du Brésil</strong>, (b) la transmission de l'ordre du client suit le canal usuel (et idéalement documenté en reverse solicitation pour les ordres sur produits non discutés au préalable). Réf. §9.4`,
+      en: () => `<strong>Execution-only</strong> for a 🇧🇷 client: <span class="verdict-inline ok">✓ Permitted</span> in all modes.<br><br>Conditions: (a) execution occurs <strong>outside Brazil</strong>, (b) order transmission follows the usual channel (and is ideally documented as reverse solicitation for orders on products not previously discussed). Ref. §9.4`
+    }
+  },
+  {
+    keywords: ['marketing', 'publicité', 'publicite', 'campagne', 'advertising', 'campaign'],
+    answer: {
+      fr: () => `Le marketing à destination de résidents 🇧🇷 :<br><br>• <strong>Campagne de marque générale</strong> (§2.1) : <span class="verdict-inline warn">⚠ Permis</span>, mais éviter les termes laissant croire à une licence locale ("savings", "deposit", "credit", "bank")<br>• <strong>Publicité produits</strong> (§2.2) : <span class="verdict-inline no">✕ Non recommandé</span> — risque de qualification d'offre publique<br>• <strong>Mass mailing</strong> (§2.3) : <span class="verdict-inline no">✕ Non recommandé</span><br>• <strong>Site internet / réseaux</strong> (§2.4) : <span class="verdict-inline warn">⚠ OK</span> si hébergé hors BR, ne cible pas directement, pas d'intention de marketing BR<br>• <strong>Sponsoring</strong> (§2.5) : <span class="verdict-inline ok">✓ Autorisé</span>`,
+      en: () => `Marketing aimed at 🇧🇷 residents:<br><br>• <strong>General brand campaign</strong> (§2.1): <span class="verdict-inline warn">⚠ Permitted</span>, but avoid terms suggesting a local license ("savings", "deposit", "credit", "bank")<br>• <strong>Product advertising</strong> (§2.2): <span class="verdict-inline no">✕ Not recommended</span> — risk of qualifying as public offering<br>• <strong>Mass mailing</strong> (§2.3): <span class="verdict-inline no">✕ Not recommended</span><br>• <strong>Website / social media</strong> (§2.4): <span class="verdict-inline warn">⚠ OK</span> if hosted outside BR, not directly targeting, no intent to market in BR<br>• <strong>Sponsoring</strong> (§2.5): <span class="verdict-inline ok">✓ Permitted</span>`
+    }
+  },
+  {
+    keywords: ['voyage', 'déplacement', 'deplacement', 'travel', 'rendre visite', 'trip', 'visit'],
+    answer: {
+      fr: () => `Voyage d'un RM au Brésil pour rencontrer un client :<br><br>• La <strong>durée du séjour</strong> ne déclenche pas en soi d'obligation de licence (§1.07)<br>• Attention au risque d'<strong>établissement stable fiscal</strong> en cas de séjour long<br>• <strong>Visa local</strong> à considérer<br>• <strong>Toutes les restrictions cross-border continuent de s'appliquer</strong> — vous êtes simplement en M3 (pays du client) au lieu du M2 (cross-border). Sélectionnez <em>"Pays de résidence du client"</em> dans le panneau de gauche pour voir la matrice applicable.`,
+      en: () => `RM traveling to Brazil to meet a client:<br><br>• <strong>Duration of stay</strong> does not in itself trigger a licensing requirement (§1.07)<br>• Watch out for <strong>permanent establishment tax risk</strong> in case of long stays<br>• <strong>Local visa</strong> must be considered<br>• <strong>All cross-border restrictions continue to apply</strong> — you are simply in M3 (client's country) instead of M2 (cross-border). Select <em>"Client's country of residence"</em> in the left panel to see the applicable matrix.`
+    }
+  },
+  {
+    keywords: ['third party', 'tiers', 'introducer', 'apporteur', 'eam', 'asset manager', 'external adviser', 'finder'],
+    answer: {
+      fr: () => `Coopération avec un tiers (introducer, EAM, conseiller externe) :<br><br>• L'<strong>accord</strong> en lui-même est <span class="verdict-inline ok">✓ permis et non réglementé</span> (§19.1, §20.1)<br>• Le <strong>référencement</strong> de prospects via ce tiers : <span class="verdict-inline ok">✓ Autorisé</span><br>• La <strong>présentation des services</strong> par le tiers : <span class="verdict-inline warn">⚠ Vigilance</span> — la communication ne doit pas qualifier l'offre de publique ni constituer du conseil sur titres BR<br>• Le <strong>paiement de fees</strong> à l'introducer ou EAM : <span class="verdict-inline ok">✓ Non réglementé</span><br><br>⚠ <strong>Principe clé</strong> : toutes les restrictions cross-border s'appliquent au tiers, même s'il est licencié localement. Le FSP ne peut pas contourner les règles via un tiers.`,
+      en: () => `Cooperation with a third party (introducer, EAM, external adviser):<br><br>• The <strong>agreement</strong> itself is <span class="verdict-inline ok">✓ permitted and unregulated</span> (§19.1, §20.1)<br>• <strong>Prospect referral</strong> via this third party: <span class="verdict-inline ok">✓ Permitted</span><br>• <strong>Service presentation</strong> by the third party: <span class="verdict-inline warn">⚠ Caution</span> — the communication must not qualify as a public offering nor as advice on BR securities<br>• <strong>Fee payment</strong> to the introducer or EAM: <span class="verdict-inline ok">✓ Unregulated</span><br><br>⚠ <strong>Key principle</strong>: all cross-border restrictions apply to the third party, even if locally licensed. The FSP cannot circumvent the rules via a third party.`
+    }
+  },
+  {
+    keywords: ['devise', 'change', 'transfert', 'flux', 'monnaie', 'usd', 'fx', 'currency'],
+    answer: {
+      fr: () => `Contrôle des changes (Résolution 277/22, BCB) :<br><br>• <strong>USD 10 000+</strong> : tout flux physique doit transiter par une institution financière autorisée BCB<br>• <strong>USD 100 000+</strong> : enregistrement BCB obligatoire pour les IDE<br>• <strong>USD 500 000+</strong> : enregistrement pour financements import > 180j<br>• <strong>USD 1 000 000+</strong> : enregistrement pour crédits étrangers (prêts, notes, etc.)<br>• Les résidents BR doivent déclarer leurs investissements à l'étranger annuellement (≥ USD 1M) ou trimestriellement (≥ USD 100M)`,
+      en: () => `Foreign exchange controls (Resolution 277/22, BCB):<br><br>• <strong>USD 10,000+</strong>: any physical flow must go through a BCB-authorized financial institution<br>• <strong>USD 100,000+</strong>: BCB registration required for FDI<br>• <strong>USD 500,000+</strong>: registration for import financing > 180 days<br>• <strong>USD 1,000,000+</strong>: registration for foreign credit (loans, notes, etc.)<br>• BR residents must report their investments abroad annually (≥ USD 1M) or quarterly (≥ USD 100M)`
+    }
+  },
+  {
+    keywords: ['licence', 'license', 'régulateur', 'regulateur', 'cvm', 'bcb', 'regulator'],
+    answer: {
+      fr: () => `Régulateurs au Brésil :<br><br>• <strong>BCB (Banco Central do Brasil)</strong> : produits financiers purs, marché des changes<br>• <strong>CVM (Comissão de Valores Mobiliários)</strong> : valeurs mobilières et offre publique<br>• <strong>CMN (Conselho Monetário Nacional)</strong> : régulation prudentielle<br><br>Une licence locale est requise pour fournir des services financiers <strong>sur le territoire</strong>. Les activités cross-border ne sont pas régulées tant que toutes les transactions ont lieu hors du Brésil et que le conseil porte sur des actifs offshore. <span class="verdict-inline warn">⚠ Pas d'exemption générale</span> pour les activités cross-border. Réf. §1.02, §1.05`,
+      en: () => `Regulators in Brazil:<br><br>• <strong>BCB (Banco Central do Brasil)</strong>: pure financial products, FX market<br>• <strong>CVM (Comissão de Valores Mobiliários)</strong>: securities and public offering<br>• <strong>CMN (Conselho Monetário Nacional)</strong>: prudential regulation<br><br>A local license is required to provide financial services <strong>within the territory</strong>. Cross-border activities are not regulated as long as all transactions occur outside Brazil and the advice relates to offshore assets. <span class="verdict-inline warn">⚠ No general exemption</span> for cross-border activities. Ref. §1.02, §1.05`
+    }
+  },
+  {
+    keywords: ['principe', 'territoria', 'règle', 'regle', 'principle', 'core rule'],
+    answer: {
+      fr: () => `<strong>Le principe central</strong> du cadre brésilien est la <em>territorialité</em>. Trois conditions cumulatives doivent être réunies pour échapper à la régulation BR :<br><br>① <strong>Toutes les transactions sont réalisées hors du Brésil</strong><br>② <strong>Le conseil ne porte pas sur des investissements brésiliens</strong><br>③ <strong>L'activité ne qualifie pas d'offre publique au Brésil</strong><br><br>Si une seule condition tombe → entrée potentielle dans le périmètre réglementé brésilien. Réf. §1.02`,
+      en: () => `<strong>The core principle</strong> of the Brazilian framework is <em>territoriality</em>. Three cumulative conditions must be met to escape BR regulation:<br><br>① <strong>All transactions occur outside Brazil</strong><br>② <strong>Advice does not relate to Brazilian investments</strong><br>③ <strong>The activity does not qualify as public offering in Brazil</strong><br><br>If a single condition fails → potential entry into the Brazilian regulatory perimeter. Ref. §1.02`
+    }
+  }
+];
+
+function botAnswer(query) {
+  const q = query.toLowerCase().trim();
+  for (const intent of BOT_INTENTS) {
+    if (intent.keywords.some(k => q.includes(k))) {
+      const fn = intent.answer[lang] || intent.answer.en;
+      return fn();
+    }
+  }
+  return t('bot.fallback');
+}
+
+function addMessage(text, who='bot') {
+  const stream = document.getElementById('chat-stream');
+  const msg = document.createElement('div');
+  msg.className = `msg ${who}`;
+  msg.innerHTML = text;
+  stream.appendChild(msg);
+  stream.scrollTop = stream.scrollHeight;
+}
+
+function sendMessage(text) {
+  if (!text.trim()) return;
+  addMessage(text, 'user');
+  setTimeout(() => addMessage(botAnswer(text), 'bot'), 280);
+}
+
+document.getElementById('send-btn').addEventListener('click', () => {
+  const input = document.getElementById('chat-input');
+  sendMessage(input.value);
+  input.value = '';
+});
+
+document.getElementById('chat-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    sendMessage(e.target.value);
+    e.target.value = '';
+  }
+});
+
+document.querySelectorAll('.quick-action').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.qKey;
+    const q = (BOT_QA_QUERIES[lang] && BOT_QA_QUERIES[lang][key]) || btn.textContent;
+    sendMessage(q);
+  });
+});
+
+/* ============================================================
+   MODULE 2 — LIVE DECISION HELPER
+   Natural language → intent → activity → verdict
+   ============================================================ */
+
+// Mapping rules: keywords → activity reference
+// Each entry returns a structured verdict
+const LIVE_RULES = [
+  {
+    match: ['email', 'présentation', 'presentation', 'matériel marketing', 'materiel marketing', 'plaquette', 'brochure'],
+    requireProduct: true,
+    activity: { catId:'brokerage', ref:'9.1' }
+  },
+  {
+    match: ['conseil', 'recommand', 'advice'],
+    requireBR: ['action brésilienne', 'titre brésilien', 'investissement brésilien', 'action bresilienne', 'titre bresilienne', 'brazilian stock', 'brazilian security', 'brazilian securit', 'brazilian invest'],
+    onBRMatch: { forceVerdict:'no', reasonKey:'live.rule.brAdvice', ref:'10.2 / 11.4' },
+    activity: { catId:'spot-advice', ref:'10.2' }
+  },
+  {
+    match: ['dîner', 'diner', 'événement', 'evenement', 'séminaire', 'seminaire', 'cocktail', 'rendez-vous groupe', 'inviter', 'invite', 'dinner', 'event'],
+    countCheck: { threshold:10, msgKey:'live.rule.eventCount' },
+    activity: { catId:'events', ref:'3.2' }
+  },
+  {
+    match: ['executer', 'exécuter', 'execute', 'ordre', 'acheter', 'vendre', 'transaction', 'order', 'buy', 'sell'],
+    activity: { catId:'brokerage', ref:'9.4' }
+  },
+  {
+    match: ['mandat', 'discrétionnaire', 'discretionnaire', 'gestion sous mandat', 'discretionary', 'mandate'],
+    activity: { catId:'discretionary', ref:'13.2' }
+  },
+  {
+    match: ['linkedin', 'réseaux sociaux', 'reseaux sociaux', 'social media', 'instagram', 'facebook', 'twitter'],
+    activity: { catId:'marketing', ref:'2.4' },
+    contextual: (q) => q.includes('cibler') || q.includes('target') || q.includes('prospect') ?
+      { forceVerdict:'no', reasonKey:'live.rule.linkedinTarget' } : null
+  },
+  {
+    match: ['cold call', 'démarch', 'demarch', 'prospect froid', 'cold calling'],
+    activity: { catId:'prospect', ref:'4.1' }
+  },
+  {
+    match: ['kyc', 'aml', 'identification', 'know your customer'],
+    activity: { catId:'existing', ref:'6.9' }
+  },
+  {
+    match: ['recherche', 'research', 'rapport analyse'],
+    activity: { catId:'research', ref:'12.1' }
+  },
+  {
+    match: ['crédit', 'credit', 'prêt', 'pret', 'mortgage', 'lombard', 'loan'],
+    activity: { catId:'loans', ref:'14.1' }
+  },
+  {
+    match: ['carte', 'credit card'],
+    activity: { catId:'cards', ref:'15.1' }
+  }
+];
+
+function analyzeLive(query) {
+  const q = query.toLowerCase().trim();
+  if (!q) return null;
+
+  const country = COUNTRIES[state.clientCountry];
+
+  // Detect quantities for events
+  const numMatch = q.match(/(\d+)\s*(prospect|client|invité|invite|personne|guest|participant)/);
+  const invitees = numMatch ? parseInt(numMatch[1]) : null;
+
+  // Detect offshore mention (positive signal)
+  const isOffshore = q.includes('offshore') || q.includes('étranger') || q.includes('etranger') || q.includes('foreign');
+
+  // Detect reverse signals
+  const isReverse = q.includes('le client me demande') || q.includes('client demande') ||
+                    q.includes('reçu par') || q.includes('recu par') || q.includes('client souhaite') ||
+                    q.includes('le client veut') || q.includes('client requested') ||
+                    q.includes('client is asking') || q.includes('client asked') ||
+                    state.contact === 'reverse';
+
+  for (const rule of LIVE_RULES) {
+    const hit = rule.match.some(k => q.includes(k));
+    if (!hit) continue;
+
+    const cat = country.categories.find(c => c.id === rule.activity.catId);
+    if (!cat) continue;
+    const item = cat.items.find(i => i.ref === rule.activity.ref);
+    if (!item) continue;
+    const tx = tItem(state.clientCountry, item);
+
+    let status = resolveStatus(item, state.mode, isReverse ? 'reverse' : state.contact);
+    let reason = getActivityNote(item, state.mode, isReverse ? 'reverse' : state.contact);
+    let extraNotes = [];
+
+    // Override: BR-securities advice
+    if (rule.requireBR && rule.requireBR.some(kw => q.includes(kw))) {
+      status = rule.onBRMatch.forceVerdict;
+      reason = t(rule.onBRMatch.reasonKey);
+    }
+
+    // Contextual logic (e.g. LinkedIn targeting prospects)
+    if (rule.contextual) {
+      const ctx = rule.contextual(q);
+      if (ctx) {
+        status = ctx.forceVerdict;
+        reason = t(ctx.reasonKey);
+      }
+    }
+
+    // Count check (events)
+    if (rule.countCheck && invitees && invitees > rule.countCheck.threshold) {
+      status = status === 'warn' ? 'no' : status;
+      extraNotes.push(`${t(rule.countCheck.msgKey, {n: rule.countCheck.threshold})} (${t('live.invitees', {n: invitees})})`);
+    }
+
+    // Offshore signal lifts some restrictions
+    if (isOffshore && (rule.activity.catId === 'spot-advice' || rule.activity.catId === 'advisory-mandate' || rule.activity.catId === 'brokerage' || rule.activity.catId === 'research')) {
+      if (status === 'warn') {
+        extraNotes.push(t('live.offshoreNote'));
+      }
+    }
+
+    return {
+      query,
+      status,
+      reason,
+      activityName: tx.name,
+      activityRef: item.ref,
+      categoryName: tCatName(state.clientCountry, cat),
+      extraNotes,
+      isReverse,
+      context: {
+        client: `${COUNTRY_FLAGS[state.clientCountry]} ${countryName(state.clientCountry)}`,
+        rm: `${COUNTRY_FLAGS[state.rmCountry]} ${countryName(state.rmCountry)}`,
+        mode: modeLabel(state.mode, 'short'),
+        contact: isReverse ? t('contact.short.reverse') : contactLabel(state.contact)
+      }
+    };
+  }
+
+  // Fallback if no rule matched
+  return {
+    query,
+    status:'warn',
+    reason: t('live.notFound'),
+    activityName: t('live.notFoundName'),
+    activityRef:'—',
+    categoryName: t('live.notFoundCat'),
+    extraNotes:[],
+    isReverse,
+    context: {
+      client: `${COUNTRY_FLAGS[state.clientCountry]} ${countryName(state.clientCountry)}`,
+      rm: `${COUNTRY_FLAGS[state.rmCountry]} ${countryName(state.rmCountry)}`,
+      mode: modeLabel(state.mode, 'short'),
+      contact: isReverse ? t('contact.short.reverse') : contactLabel(state.contact)
+    }
+  };
+}
+
+let currentLiveResult = null;
+
+function renderLiveResult(result) {
+  if (!result) {
+    document.getElementById('live-result').classList.remove('shown');
+    return;
+  }
+
+  currentLiveResult = result;
+  const statusInfo = STATUS_LABELS[result.status];
+  const el = document.getElementById('live-result');
+
+  let extras = '';
+  if (result.extraNotes.length > 0) {
+    extras = '<div style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--line)">';
+    result.extraNotes.forEach(n => {
+      extras += `<div style="font-size:12.5px; color:var(--ink-soft); padding:4px 0">▸ ${n}</div>`;
+    });
+    extras += '</div>';
+  }
+
+  el.innerHTML = `
+    <div class="live-result-head">
+      <span class="live-verdict-big ${statusInfo.cls}">${statusInfo.label}</span>
+      <button class="live-attest-btn" id="attest-btn" ${result.status === 'no' ? 'disabled title="'+t('live.attest.disabled')+'"' : ''}>
+        ${t('live.attest')}
+      </button>
+    </div>
+    <div class="live-result-body">
+      <p style="margin-bottom:10px"><strong>${t('live.question')}</strong> « ${result.query} »</p>
+      <p style="margin-bottom:10px"><strong>${t('live.activity')}</strong> ${result.activityName} <em style="color:var(--accent-dim); font-family:'JetBrains Mono',monospace; font-size:11px">${result.categoryName} · §${result.activityRef}</em></p>
+      <p>${result.reason}</p>
+      ${extras}
+      <div class="live-context-line">
+        <span><strong>${t('summary.client')}</strong> ${result.context.client}</span>
+        <span><strong>${t('summary.rm')}</strong> ${result.context.rm}</span>
+        <span><strong>${t('summary.mode')}</strong> ${result.context.mode}</span>
+        <span><strong>${t('summary.contact')}</strong> ${result.context.contact}</span>
+      </div>
+    </div>
+  `;
+
+  el.classList.add('shown');
+
+  // Log the consultation (every analysis)
+  logEvent({
+    type:'consultation',
+    query: result.query,
+    activityName: result.activityName,
+    activityRef: result.activityRef,
+    status: result.status,
+    context: result.context,
+    signed: false
+  });
+
+  // Bind attest button
+  const attestBtn = document.getElementById('attest-btn');
+  if (attestBtn && result.status !== 'no') {
+    attestBtn.addEventListener('click', () => openAttestModal(result));
+  }
+}
+
+document.getElementById('live-go').addEventListener('click', () => {
+  const q = document.getElementById('live-query').value;
+  if (!q.trim()) return;
+  renderLiveResult(analyzeLive(q));
+});
+
+document.getElementById('live-query').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    renderLiveResult(analyzeLive(e.target.value));
+  }
+});
+
+document.querySelectorAll('.live-suggestion').forEach(btn => {
+document.querySelectorAll('.live-suggestion').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.qKey;
+    const q = (LIVE_QUERIES[lang] && LIVE_QUERIES[lang][key]) || btn.textContent;
+    document.getElementById('live-query').value = q;
+    renderLiveResult(analyzeLive(q));
+  });
+});
+});
+
+/* ============================================================
+   MODULE 3 — COMPLIANCE LOG (WORM)
+   Using window.storage for persistence across sessions
+   ============================================================ */
+
+const STORAGE_KEY = 'compass:compliance-log';
+let logCache = [];
+
+// Simulated SHA-256 hash (not crypto-secure, demo purposes)
+function fakeHash(obj) {
+  const str = JSON.stringify(obj);
+  let h = 0;
+  for (let i = 0; i < str.length; i++) {
+    h = ((h << 5) - h) + str.charCodeAt(i);
+    h = h & h;
+  }
+  // mix in time and random for uniqueness
+  const seed = (Math.abs(h) ^ Date.now() ^ Math.floor(Math.random()*1e9)).toString(16);
+  return (seed + Math.random().toString(16).slice(2, 10)).slice(0, 16).padEnd(16, '0');
+}
+
+async function loadLog() {
+  try {
+    const res = await window.storage.get(STORAGE_KEY);
+    if (res && res.value) {
+      logCache = JSON.parse(res.value);
+    } else {
+      logCache = [];
+    }
+  } catch(e) {
+    logCache = [];
+  }
+  renderLog();
+}
+
+async function persistLog() {
+  try {
+    await window.storage.set(STORAGE_KEY, JSON.stringify(logCache));
+  } catch(e) {
+    console.warn('Storage failed:', e);
+  }
+}
+
+async function logEvent(evt) {
+  const entry = {
+    id: 'evt_' + Date.now() + '_' + Math.floor(Math.random()*1e6),
+    timestamp: new Date().toISOString(),
+    ...evt,
+    hash: fakeHash(evt)
+  };
+  logCache.unshift(entry); // newest first
+  // WORM: cap to 500 entries to keep storage reasonable
+  if (logCache.length > 500) logCache = logCache.slice(0, 500);
+  await persistLog();
+  renderLog();
+}
+
+function renderLog() {
+  const table = document.getElementById('log-table');
+  if (!table) return;
+
+  // Stats
+  const consults = logCache.filter(e => e.type === 'consultation').length;
+  const signed = logCache.filter(e => e.signed).length;
+  const warnings = logCache.filter(e => e.status === 'warn' || e.status === 'no').length;
+  document.getElementById('stat-consults').textContent = consults;
+  document.getElementById('stat-signed').textContent = signed;
+  document.getElementById('stat-warn').textContent = warnings;
+
+  if (logCache.length === 0) {
+    table.innerHTML = `<div class="log-empty">${t('comp.empty')}</div>`;
+    return;
+  }
+
+  let html = `
+    <div class="log-row header">
+      <div>${t('comp.h.time')}</div>
+      <div>${t('comp.h.verdict')}</div>
+      <div>${t('comp.h.action')}</div>
+      <div>${t('comp.h.hash')}</div>
+      <div>${t('comp.h.status')}</div>
+    </div>
+  `;
+
+  const locale = lang === 'fr' ? 'fr-CH' : 'en-GB';
+
+  logCache.slice(0, 50).forEach(e => {
+    const d = new Date(e.timestamp);
+    const tStr = d.toLocaleDateString(locale, {day:'2-digit',month:'2-digit',year:'2-digit'}) +
+                 ' ' + d.toLocaleTimeString(locale, {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const statusInfo = STATUS_LABELS[e.status] || {label:e.status, cls:'na'};
+    const ctxLine = e.context ? `${e.context.client} → ${e.context.rm} · ${e.context.mode} · ${e.context.contact}` : '';
+
+    html += `
+      <div class="log-row">
+        <div class="log-time">${tStr}</div>
+        <div><span class="log-verdict ${statusInfo.cls}">${statusInfo.label}</span></div>
+        <div>
+          <div class="log-action">${escapeHTML(e.query || e.activityName || '—')}</div>
+          <div class="log-context">${ctxLine} ${e.activityRef ? '· §' + e.activityRef : ''}</div>
+        </div>
+        <div class="log-hash" title="${t('comp.h.hash')} (SHA-256)">0x${e.hash}</div>
+        <div>${e.signed ? `<span class="log-signed">${t('comp.signed')}</span>` : '<span style="font-size:10px; color:var(--muted); font-family:JetBrains Mono,monospace">'+t('comp.consult')+'</span>'}</div>
+      </div>
+    `;
+  });
+
+  if (logCache.length > 50) {
+    html += `<div class="log-empty" style="padding:14px; font-size:11px">${t('comp.more', {n: logCache.length - 50})}</div>`;
+  }
+
+  table.innerHTML = html;
+}
+
+function escapeHTML(s) {
+  if (!s) return '';
+  return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+document.getElementById('export-json').addEventListener('click', () => {
+  const exportData = {
+    exported_at: new Date().toISOString(),
+    exported_by: 'compass-rm-tool',
+    entries_count: logCache.length,
+    schema_version: '1.0',
+    entries: logCache
+  };
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `compass-log-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast(t('comp.exported', {n: logCache.length}));
+});
+
+document.getElementById('clear-log').addEventListener('click', async () => {
+  if (!confirm(t('comp.purgeConfirm'))) return;
+  logCache = [];
+  await persistLog();
+  renderLog();
+  showToast(t('comp.purgeDone'));
+});
+
+/* ============================================================
+   ATTESTATION MODAL
+   ============================================================ */
+
+let pendingAttestation = null;
+
+function openAttestModal(result) {
+  pendingAttestation = result;
+  const statusInfo = STATUS_LABELS[result.status];
+  document.getElementById('modal-action').textContent = result.query;
+  document.getElementById('modal-verdict').innerHTML = `<span class="log-verdict ${statusInfo.cls}">${statusInfo.label}</span> · ${result.activityName} (§${result.activityRef})`;
+  document.getElementById('modal-context').textContent = `${result.context.client} → ${result.context.rm} · ${result.context.mode} · ${result.context.contact}`;
+  document.getElementById('modal-sign-name').value = '';
+  document.getElementById('modal-confirm').disabled = true;
+  document.getElementById('attest-modal').classList.add('shown');
+  setTimeout(() => document.getElementById('modal-sign-name').focus(), 100);
+}
+
+function closeAttestModal() {
+  document.getElementById('attest-modal').classList.remove('shown');
+  pendingAttestation = null;
+}
+
+document.getElementById('modal-sign-name').addEventListener('input', e => {
+  document.getElementById('modal-confirm').disabled = e.target.value.trim().length < 3;
+});
+
+document.getElementById('modal-cancel').addEventListener('click', closeAttestModal);
+
+document.getElementById('attest-modal').addEventListener('click', e => {
+  if (e.target.id === 'attest-modal') closeAttestModal();
+});
+
+document.getElementById('modal-confirm').addEventListener('click', async () => {
+  if (!pendingAttestation) return;
+  const name = document.getElementById('modal-sign-name').value.trim();
+  if (name.length < 3) return;
+
+  await logEvent({
+    type:'attestation',
+    query: pendingAttestation.query,
+    activityName: pendingAttestation.activityName,
+    activityRef: pendingAttestation.activityRef,
+    status: pendingAttestation.status,
+    context: pendingAttestation.context,
+    signed: true,
+    signed_by: name,
+    signed_at: new Date().toISOString()
+  });
+
+  // Update the live result button to show signed state
+  const btn = document.getElementById('attest-btn');
+  if (btn) {
+    btn.classList.add('signed');
+    btn.textContent = t('live.attest.signed');
+    btn.disabled = true;
+  }
+
+  closeAttestModal();
+  showToast(t('comp.signedToast', {name: name}));
+});
+
+/* ============================================================
+   BRIEFING PRINT
+   ============================================================ */
+
+document.getElementById('briefing-print').addEventListener('click', () => {
+  window.print();
+});
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg;
+  t.classList.add('shown');
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(() => t.classList.remove('shown'), 2800);
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+
+/* ============================================================
+   LANGUAGE SWITCHING
+   ============================================================ */
+
+function applyLanguage(newLang) {
+  if (!I18N[newLang]) return;
+  lang = newLang;
+  document.documentElement.setAttribute('lang', newLang);
+
+  // Update all data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    el.innerHTML = t(key);
+  });
+
+  // Update placeholders
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+
+  // Toggle active class on lang buttons
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === newLang);
+  });
+
+  // Re-render dynamic content
+  updateContext();
+  renderMatrix();
+  renderLog();
+
+  // Re-render any currently shown live result
+  if (currentLiveResult) {
+    renderLiveResult(analyzeLive(currentLiveResult.query));
+  }
+}
+
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+});
+
+function init() {
+  applyLanguage(lang);  // initial render of static i18n labels
+  updateContext();
+  renderMatrix();
+  loadLog();
+
+  // Bot greeting
+  setTimeout(() => addMessage(t('bot.greeting')), 400);
+}
+
+init();
+</script>
+
+</body>
+</html>
